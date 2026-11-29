@@ -3,7 +3,8 @@ import { O } from './assets';
 import { start } from './scenes';
 import { Reel } from './Reel';
 import { Gallery, useGallery, type GalleryPhoto } from './Gallery';
-import { SiteFooter, WhatsAppButton, InstagramButton, menuHref } from './Shared';
+import { SiteFooter, FloatingButtons, menuHref } from './Shared';
+import { MenuPicker } from './MenuPicker';
 import { BRAND } from '../config/brand';
 import { BRANCHES } from '../config/branches';
 import { HERO_PHOTO, HERO_PHOTO_CENTRO } from '../config/photos';
@@ -103,6 +104,17 @@ export function App() {
   useEffect(() => start(), []);
   const gallery = useGallery();
   const [indice, setIndice] = useState(false);
+  const [picker, setPicker] = useState(false);
+  const navRef = useRef<HTMLElement>(null);
+  // El índice se cierra al tocar fuera o con Esc
+  useEffect(() => {
+    if (!indice) return;
+    const out = (e: PointerEvent) => { if (!navRef.current?.contains(e.target as Node)) setIndice(false); };
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') setIndice(false); };
+    addEventListener('pointerdown', out);
+    addEventListener('keydown', esc);
+    return () => { removeEventListener('pointerdown', out); removeEventListener('keydown', esc); };
+  }, [indice]);
   // Carrusel de reseñas: botones con palabras (no depende de deslizar)
   const track = useRef<HTMLUListElement>(null);
   const slide = (d: number) => {
@@ -126,19 +138,18 @@ export function App() {
       <a href="#sucursales" className="skip">Saltar a los menús</a>
 
       {/* Botón fijo de WhatsApp (abajo a la derecha): abre el chat con un mensaje ya escrito */}
-      <WhatsAppButton />
-      {/* Botón fijo de Instagram: elige la cuenta de cada sucursal */}
-      <InstagramButton />
+      {/* Instagram y WhatsApp: pequeños, en columna; aparecen después de la portada */}
+      <FloatingButtons afterHero />
 
       {/* Sin logotipo arriba (pedido del cliente): el nombre va grande en la portada y el logotipo en el pie */}
-      <header className="nav">
+      <header className="nav" ref={navRef}>
         <nav className="nav-links" aria-label="Secciones">
           {SECCIONES.map(([h, t]) => <a key={h} href={h}>{t}</a>)}
         </nav>
-        {/* Celular: índice para saltar entre secciones (en lugar de «Ver el menú») */}
-        <button type="button" className="btn btn-sm nav-index-btn" aria-expanded={indice} aria-controls="indice"
-          onClick={() => setIndice((v) => !v)}>
-          {indice ? 'Cerrar ✕' : 'Secciones ☰'}
+        {/* Celular: solo las tres líneas (discreto); abre el índice en forma de lista */}
+        <button type="button" className={`nav-burger${indice ? ' is-open' : ''}`} aria-expanded={indice} aria-controls="indice"
+          aria-label={indice ? 'Cerrar el índice' : 'Abrir el índice de secciones'} onClick={() => setIndice((v) => !v)}>
+          <span /><span /><span />
         </button>
         {indice && (
           <nav id="indice" className="nav-index" aria-label="Secciones de la página">
@@ -148,7 +159,7 @@ export function App() {
       </header>
 
       <main>
-        <Reel />
+        <Reel onMenu={() => setPicker(true)} />
 
         {/* ── Cerveza artesanal: El Chivo Gruñón, cervecería hermana de Ochentos (franja corta) ── */}
         <section id="cerveza" className="beer monitos" aria-labelledby="beer-title">
@@ -310,6 +321,8 @@ export function App() {
         </section>
 
       </main>
+
+      {picker && <MenuPicker onClose={() => setPicker(false)} />}
 
       {gallery.open && <Gallery title={gallery.open.title} photos={gallery.open.photos} start={gallery.open.start} onClose={gallery.close} />}
 

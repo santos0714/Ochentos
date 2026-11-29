@@ -127,25 +127,6 @@ ul { padding: 0; list-style: none; }
 .btn-sm { min-height: 44px; min-width: 0; padding: 0 26px; font-size: .9375rem; }
 @media (max-width: 599.98px) { .btn { white-space: normal; padding: 0 28px; } }
 
-/* ── WhatsApp: el círculo verde clásico, fijo abajo a la derecha ── */
-.wa {
-  position: fixed; z-index: 120;
-  right: max(18px, env(safe-area-inset-right)); bottom: max(18px, env(safe-area-inset-bottom));
-  width: 60px; height: 60px; border-radius: 50%;
-  display: grid; place-items: center; color: #fff; background: #25d366;
-  box-shadow: 0 10px 24px -8px rgba(0, 0, 0, .45), 0 2px 6px rgba(0, 0, 0, .2);
-  transition: transform .35s var(--ease), box-shadow .35s var(--ease);
-}
-.wa::before {
-  /* aro que late suave, para que se note sin estorbar */
-  content: ''; position: absolute; inset: 0; border-radius: 50%; border: 2px solid #25d366;
-  animation: wa-pulse 2.8s var(--ease) infinite; pointer-events: none;
-}
-.wa:hover { transform: scale(1.08); box-shadow: 0 14px 30px -8px rgba(0, 0, 0, .5), 0 2px 6px rgba(0, 0, 0, .2); }
-.wa:focus-visible { outline: 3px solid var(--white); outline-offset: 3px; }
-@keyframes wa-pulse { 0% { transform: scale(1); opacity: .7; } 70%, 100% { transform: scale(1.6); opacity: 0; } }
-@media (min-width: 900px) { .wa { width: 64px; height: 64px; right: 28px; bottom: 28px; } }
-
 /* ── Entrada ── */
 .intro { position: fixed; inset: 0; z-index: 150; display: grid; place-items: center; pointer-events: none;
   animation: intro-gone 0s 5s forwards; /* por si el JavaScript fallara */ }
@@ -480,7 +461,6 @@ button.branch-photo:hover .branch-photo-cta, button.branch-photo:focus-visible .
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 1ms !important; animation-duration: 1ms !important; }
-  .wa::before { display: none; }
   .intro { display: none; }
 }
 
@@ -526,22 +506,6 @@ button.branch-photo:hover .branch-photo-cta, button.branch-photo:focus-visible .
     4px 7px 14px rgba(0, 0, 0, .2);
 }
 
-/* ── Barra en celular: botón «Secciones» con el índice de la página (en computadora, los enlaces) ── */
-.nav-index-btn { display: inline-flex; }
-@media (min-width: 900px) { .nav-index-btn { display: none; } }
-.nav-index {
-  position: absolute; top: 64px; left: max(12px, env(safe-area-inset-left)); right: max(12px, env(safe-area-inset-right));
-  display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 10px;
-  background: var(--paper); border-radius: 6px; box-shadow: 0 24px 50px -20px rgba(0, 0, 0, .55);
-}
-.nav-index a {
-  display: flex; align-items: center; min-height: 52px; padding: 0 16px; border-radius: 4px;
-  background: var(--white); border: 1px solid rgba(30, 36, 23, .12); color: var(--ink); text-decoration: none;
-  font: 400 .875rem/1 var(--f-nav); letter-spacing: .14em; text-transform: uppercase;
-}
-.nav-index a:active, .nav-index a:hover { background: var(--orange); border-color: var(--orange); color: var(--white); }
-@media (min-width: 900px) { .nav-index { display: none; } }
-
 /* ── Novedades: título de la cartelera y mosaico de carteles (se abren en la galería) ── */
 .events-head { margin-top: clamp(26px, 4vw, 40px); }
 .events-head .body { margin-top: 8px; }
@@ -555,32 +519,104 @@ button.branch-photo:hover .branch-photo-cta, button.branch-photo:focus-visible .
 .mosaic-tile .mosaic-link { position: absolute; inset: 0; display: block; width: 100%; padding: 0; border: 0; background: none; color: var(--white); text-align: left; cursor: zoom-in; }
 .mosaic-tile .mosaic-link:focus-visible { outline: 3px solid var(--orange); outline-offset: -3px; }
 
-/* ── Instagram: círculo fijo encima del de WhatsApp; pregunta qué sucursal ── */
-.ig { position: fixed; z-index: 121; right: calc(max(18px, env(safe-area-inset-right)) + 72px); bottom: max(18px, env(safe-area-inset-bottom)); }
-.ig-btn {
-  width: 60px; height: 60px; border: 0; border-radius: 50%; display: grid; place-items: center; color: #fff; cursor: pointer;
-  background: radial-gradient(circle at 30% 107%, #fdf497 0%, #fdf497 5%, #fd5949 45%, #d6249f 60%, #285aeb 90%);
-  box-shadow: 0 10px 24px -8px rgba(0, 0, 0, .45), 0 2px 6px rgba(0, 0, 0, .2); transition: transform .35s var(--ease);
-}
-.ig-btn:hover { transform: scale(1.08); }
-.ig-btn:focus-visible { outline: 3px solid var(--white); outline-offset: 3px; }
-.ig-menu {
-  position: absolute; right: 0; bottom: 72px; width: min(270px, calc(100vw - 36px)); display: grid; gap: 8px; padding: 14px;
-  background: var(--white); border-radius: 8px; box-shadow: 0 24px 50px -18px rgba(0, 0, 0, .5);
-}
-.ig-menu p { margin: 0 0 2px; font: 400 .8125rem/1 var(--f-nav); letter-spacing: .14em; text-transform: uppercase; color: var(--ink-2); }
-.ig-menu a, .ig-menu button {
-  display: flex; align-items: center; min-height: 48px; padding: 0 14px; border-radius: 4px; font: inherit; font-size: 1rem; text-decoration: none; cursor: pointer;
-}
-.ig-menu a { background: #d6249f; color: #fff; font-weight: 700; }
-.ig-menu a:nth-of-type(2) { background: #6b2fd0; }
-.ig-menu button { justify-content: center; border: 1px solid rgba(30, 36, 23, .25); background: none; color: var(--ink); }
-@media (min-width: 900px) { .ig { right: 104px; bottom: 28px; } .ig-btn { width: 64px; height: 64px; } }
-/* La barra fuerza el color del texto: al pasar el cursor (o tras tocar en celular) el relleno es blanco,
-   así que el texto pasa a oscuro; abierto, el botón queda naranja. */
 .nav .btn-sm:hover, .nav .btn-sm:focus-visible { color: var(--ink); }
-.nav-index-btn[aria-expanded='true'] { --fill: var(--orange); border-color: var(--orange); color: var(--white); }
-.nav-index-btn[aria-expanded='true']::before { transform: scaleX(1); }
-.nav .nav-index-btn[aria-expanded='true']:hover { color: var(--white); }
 
 .branch-address { margin: 10px 0 0; font-weight: 700; color: var(--ink); }
+
+/* ── Instagram y WhatsApp: pequeños, de un solo color, en columna; aparecen tras la portada ── */
+.floats {
+  position: fixed; z-index: 120; right: max(14px, env(safe-area-inset-right)); bottom: max(14px, env(safe-area-inset-bottom));
+  display: flex; flex-direction: column; align-items: flex-end; gap: 8px;
+  opacity: 0; transform: translateY(12px); pointer-events: none; transition: opacity .4s var(--ease), transform .4s var(--ease);
+}
+.floats.is-shown { opacity: 1; transform: none; pointer-events: auto; }
+.float-btn {
+  width: 44px; height: 44px; border: 0; border-radius: 50%; display: grid; place-items: center; cursor: pointer;
+  background: rgba(30, 36, 23, .78); color: #fff; text-decoration: none;
+  box-shadow: 0 6px 16px -6px rgba(0, 0, 0, .45); transition: background-color .3s var(--ease), transform .3s var(--ease);
+}
+.float-btn:hover, .float-btn[aria-expanded='true'] { background: var(--orange); transform: scale(1.06); }
+.float-btn:focus-visible { outline: 2px solid var(--white); outline-offset: 3px; }
+.ig-menu {
+  position: absolute; right: 54px; bottom: 52px; width: min(260px, calc(100vw - 90px)); display: grid; gap: 8px; padding: 12px;
+  background: var(--white); border-radius: 8px; box-shadow: 0 24px 50px -18px rgba(0, 0, 0, .5);
+}
+.ig-menu p { margin: 0 0 2px; font: 400 .75rem/1 var(--f-nav); letter-spacing: .14em; text-transform: uppercase; color: var(--ink-2); }
+.ig-menu a, .ig-menu button {
+  display: flex; align-items: center; min-height: 46px; padding: 0 14px; border-radius: 4px; font: inherit; font-size: 1rem; text-decoration: none; cursor: pointer;
+}
+.ig-menu a { background: var(--ink); color: var(--white); font-weight: 700; }
+.ig-menu a:hover { background: var(--orange); }
+.ig-menu button { justify-content: center; border: 1px solid rgba(30, 36, 23, .25); background: none; color: var(--ink); }
+@media (min-width: 900px) { .floats { right: 24px; bottom: 24px; } .float-btn { width: 46px; height: 46px; } }
+
+/* ── Barra en celular: solo tres líneas, discretas (sin texto ni recuadro) ── */
+.nav-burger {
+  display: grid; align-content: center; gap: 5px; width: 44px; height: 44px; padding: 0 10px; margin-right: -10px;
+  border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.nav-burger span { display: block; height: 2px; border-radius: 2px; background: var(--nav-ink-hi); transition: transform .35s var(--ease), opacity .25s; }
+.nav:not([data-tone='paper']) .nav-burger span { box-shadow: 0 1px 6px rgba(0, 0, 0, .25); }
+.nav-burger.is-open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+.nav-burger.is-open span:nth-child(2) { opacity: 0; }
+.nav-burger.is-open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+.nav-burger:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; border-radius: 4px; }
+@media (min-width: 900px) { .nav-burger { display: none; } }
+
+/* El índice: lista vertical sobre vidrio esmerilado con un degradado de malla (deja ver el fondo) */
+.nav-index {
+  position: absolute; top: 60px; right: max(12px, env(safe-area-inset-right)); width: min(250px, calc(100vw - 24px));
+  display: flex; flex-direction: column; padding: 8px; border-radius: 14px; overflow: hidden;
+  background:
+    radial-gradient(120% 80% at 0% 0%, rgba(240, 112, 30, .34), transparent 60%),
+    radial-gradient(90% 70% at 100% 30%, rgba(15, 52, 60, .42), transparent 65%),
+    radial-gradient(100% 80% at 30% 100%, rgba(44, 54, 34, .45), transparent 70%),
+    rgba(18, 22, 14, .34);
+  -webkit-backdrop-filter: blur(18px) saturate(1.5); backdrop-filter: blur(18px) saturate(1.5);
+  border: 1px solid rgba(255, 255, 255, .28);
+  box-shadow: 0 24px 50px -20px rgba(0, 0, 0, .5), inset 0 1px 0 rgba(255, 255, 255, .3);
+  animation: index-in .35s var(--ease) both;
+}
+@keyframes index-in { from { opacity: 0; transform: translateY(-8px) scale(.98); } }
+.nav-index a {
+  display: flex; align-items: center; min-height: 48px; padding: 0 14px; border-radius: 8px;
+  color: #fff; text-decoration: none; text-shadow: 0 1px 3px rgba(0, 0, 0, .55), 0 1px 12px rgba(0, 0, 0, .35);
+  font: 400 .875rem/1 var(--f-nav); letter-spacing: .16em; text-transform: uppercase;
+}
+.nav-index a + a { border-top: 1px solid rgba(255, 255, 255, .16); }
+.nav-index a:hover, .nav-index a:active { background: rgba(255, 255, 255, .16); }
+@media (min-width: 900px) { .nav-index { display: none; } }
+
+/* ── «Menú»: elegir sucursal, con botones como la entrada del menú (Español / English) ── */
+.picker { padding: 0; border: 0; background: transparent; max-width: none; max-height: none; width: 100%; height: 100%; }
+.picker::backdrop { background: rgba(14, 18, 10, .72); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.picker[open] { display: grid; place-items: center; }
+.picker-box { width: min(380px, calc(100vw - 32px)); display: grid; justify-items: center; text-align: center; animation: index-in .4s var(--ease) both; }
+.picker-title { margin: 0; font: 400 clamp(3rem, 12vw, 4.4rem)/.9 var(--f-display); color: #fff; text-shadow: 1px 1px 0 rgba(0,0,0,.2), 2px 2px 0 rgba(0,0,0,.14), 3px 3px 0 rgba(0,0,0,.09), 4px 7px 14px rgba(0,0,0,.2); }
+.picker-sub { margin: 6px 0 22px; font: 400 .8125rem/1 var(--f-nav); letter-spacing: .18em; text-transform: uppercase; color: rgba(255, 255, 255, .8); }
+.picker-choices { display: grid; gap: 16px; width: 100%; }
+.picker-btn {
+  display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 78px; padding: 0 14px 0 22px;
+  border-radius: 20px; text-align: left; text-decoration: none; color: #fff; text-shadow: 0 1px 3px rgba(0, 0, 0, .45);
+  /* Vidrio esmerilado con degradado de malla, como el índice: translúcido, deja ver el fondo */
+  background:
+    radial-gradient(120% 90% at 0% 0%, rgba(240, 112, 30, .42), transparent 60%),
+    radial-gradient(90% 80% at 100% 20%, rgba(15, 52, 60, .45), transparent 65%),
+    radial-gradient(110% 90% at 40% 100%, rgba(44, 54, 34, .5), transparent 70%),
+    rgba(255, 255, 255, .08);
+  -webkit-backdrop-filter: blur(16px) saturate(1.5); backdrop-filter: blur(16px) saturate(1.5);
+  border: 1px solid rgba(255, 255, 255, .3);
+  box-shadow: 0 18px 34px -16px rgba(0, 0, 0, .6), inset 0 1px 0 rgba(255, 255, 255, .35);
+  transition: transform .16s var(--ease), background-color .2s, border-color .2s;
+}
+.picker-btn:hover { transform: translateY(-2px); border-color: rgba(255, 255, 255, .55); background-color: rgba(255, 255, 255, .16); }
+.picker-btn:active { transform: translateY(2px) scale(.99); }
+.picker-btn:focus-visible { outline: 3px solid #fff; outline-offset: 5px; }
+.picker-txt { display: grid; gap: 4px; }
+.picker-label { font: 400 1.7rem/.95 var(--f-display); letter-spacing: .05em; }
+.picker-hint { font: 700 .72rem/1 var(--f-body); letter-spacing: .14em; text-transform: uppercase; opacity: .85; }
+.picker-arrow { flex: none; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; color: #fff; background: rgba(255, 255, 255, .18); border: 1px solid rgba(255, 255, 255, .4); }
+.picker-close {
+  margin-top: 22px; min-height: 44px; padding: 0 22px; border: 1px solid rgba(255, 255, 255, .45); border-radius: 4px;
+  background: none; color: #fff; font: 400 .8125rem/1 var(--f-nav); letter-spacing: .16em; text-transform: uppercase; cursor: pointer;
+}

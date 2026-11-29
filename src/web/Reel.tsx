@@ -98,7 +98,7 @@ export const CATS: { word: string; photos: CatPhoto[]; logo?: { src: string; alt
 const TILT = [-6, 4, -3, 7, -5, 3, -4, 6];
 const DROP = [-7, 6, -2, 9, -6, 3, 5, -4];
 
-export function Reel() {
+export function Reel({ onMenu }: { onMenu(): void }) {
   return (
     <section className="reel" id="top" aria-label="Ochentos Pizza">
       <div className="reel-stage">
@@ -183,7 +183,7 @@ export function Reel() {
         {/* 5 · Lo que servimos */}
         <div className="r-menu" id="platillos">
           <p className="ribbon ribbon-center"><span>Lo que servimos</span></p>
-          <a href="#sucursales" className="btn btn-ink r-menu-btn">Ver el menú completo</a>
+          <button type="button" className="btn btn-ink r-menu-btn" onClick={onMenu} aria-haspopup="dialog">Menú</button>
         </div>
       </div>
     </section>

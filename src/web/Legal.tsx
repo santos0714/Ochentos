@@ -7,7 +7,7 @@ import { useEffect } from 'react';
 import { BRAND } from '../config/brand';
 import { BRANCHES } from '../config/branches';
 import { LEGAL } from '../config/legal';
-import { Dato, InstagramButton, LEGAL_LINKS, Pendiente, SiteFooter, WhatsAppButton } from './Shared';
+import { Dato, FloatingButtons, LEGAL_LINKS, Pendiente, SiteFooter } from './Shared';
 
 export type LegalPage = 'privacidad' | 'terminos';
 
@@ -38,8 +38,7 @@ export function LegalApp({ page }: { page: LegalPage }) {
       </main>
 
       <SiteFooter />
-      <WhatsAppButton />
-      <InstagramButton />
+      <FloatingButtons />
     </>
   );
 }

@@ -123,8 +123,7 @@ function initIntro(reduced: boolean) {
     .from(heroImg, { scale: 1.16, duration: 1.8 }, 0.95)
     .from('.r-logo', { y: 40, opacity: 0, duration: 1.2 }, 1.25)
     .from(['.r-cue', '.r-progress'], { opacity: 0, duration: 1, stagger: 0.1 }, 1.6)
-    .from('.nav > *', { y: -20, opacity: 0, duration: 0.9, stagger: 0.07 }, 1.4)
-    .fromTo('.wa', { scale: 0, rotation: -30 }, { scale: 1, rotation: 0, duration: 0.8, ease: 'back.out(1.8)', clearProps: 'transform,scale,rotate' }, 1.9);
+    .from('.nav > *', { y: -20, opacity: 0, duration: 0.9, stagger: 0.07 }, 1.4);
 }
 
 /* ── La escena fija ── */
