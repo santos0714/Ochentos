@@ -1,10 +1,10 @@
 /**
- * Lectura de archivos .xlsx subidos por el administrador.
+ * Lectura de menu.xlsx.
  * Usa read-excel-file (ligero y tolerante con archivos guardados por Excel,
  * Google Sheets, LibreOffice u otras herramientas). No modifica nada.
  */
 import readXlsxFile from 'read-excel-file/universal';
-import { SHEET_CATEGORIES, SHEET_PRODUCTS } from './schema';
+import { SHEET_CATEGORIES, SHEET_GLOSSARY, SHEET_PRODUCTS } from './schema';
 import { normHeader, type Cell, type RawSheet } from './validate';
 
 export const MAX_XLSX_BYTES = 5 * 1024 * 1024;
@@ -46,5 +46,10 @@ export async function readWorkbook(file: { name: string; size: number; arrayBuff
   const find = (name: string) => sheets.find((s) => normHeader(s.sheet) === normHeader(name));
   const p = find(SHEET_PRODUCTS);
   const c = find(SHEET_CATEGORIES);
-  return { products: p ? toSheet(p.sheet, p.data) : null, categories: c ? toSheet(c.sheet, c.data) : null };
+  const g = find(SHEET_GLOSSARY);
+  return {
+    products: p ? toSheet(p.sheet, p.data) : null,
+    categories: c ? toSheet(c.sheet, c.data) : null,
+    glossary: g ? toSheet(g.sheet, g.data) : null,
+  };
 }

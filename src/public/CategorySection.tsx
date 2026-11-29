@@ -1,19 +1,13 @@
-import type { CSSProperties } from 'react';
+import { useState, type CSSProperties } from 'react';
+import angelinos from '../assets/menu/angelinos.webp';
+import chivo from '../assets/menu/chivo-grunon.webp';
 import type { Section } from '../lib/format';
-import { fitsMatrix, money, priceMatrix, splitOptions, type MatrixColumn } from '../lib/format';
+import { cellPrice, isSized, money, splitOptions, type MatrixColumn } from '../lib/format';
 import type { PhotoUrls, Product } from '../lib/types';
-import { CATEGORY_PHOTOS } from '../config/photos';
-import { Tags } from './Tags';
+import { Medal, Tags } from './Tags';
+import { useLang } from './lang';
 
-interface Props {
-  section: Section;
-  /** Texto de búsqueda: al cambiar, los resultados entran con una animación. */
-  query?: string;
-  photo(p: Product): PhotoUrls | null;
-  onOpen(p: Product): void;
-}
-
-/** Precios en línea: único, o «Etiqueta $precio» para variantes. */
+/** Precios en el detalle y en filas sin tamaños: único, o «Etiqueta $precio». */
 export function Prices({ p }: { p: Product }) {
   if (p.precio != null) return <span className="price">{money(p.precio, p.moneda)}</span>;
   return (
@@ -28,38 +22,93 @@ export function Prices({ p }: { p: Product }) {
   );
 }
 
-function Item({ p, photo, cols, onOpen, index }: { p: Product; photo: PhotoUrls | null; cols: MatrixColumn[] | null; onOpen(p: Product): void; index: number }) {
-  const inMatrix = fitsMatrix(p, cols);
-  const opts = splitOptions(p.opciones);
+/** Íconos de tamaño de la carta impresa (de chico a grande: 10", 12", 14", 16", 18"). */
+const PZ = import.meta.glob('../assets/menu/tamanos/pizza-*.webp', { eager: true, import: 'default' }) as Record<string, string>;
+const pzIcon = (inches: number) => {
+  const i = Math.min(5, Math.max(1, Math.round((inches - 10) / 2) + 1));
+  return PZ[`../assets/menu/tamanos/pizza-${i}.webp`];
+};
+
+/** Pizza vista desde arriba, a escala según sus pulgadas, con una rebanada fuera (gráfico original). */
+export function PizzaSize({ inches, scale = 1 }: { inches: number; scale?: number }) {
+  const d = Math.round((20 + (Math.min(Math.max(inches, 8), 20) - 8) * 2.3) * scale);
+  return <img className="pz pz--img" src={pzIcon(inches)} width={d} height={d} alt="" aria-hidden="true" />;
+}
+
+/** Nombre con su distintivo de color (verde, rojo) como en la carta impresa. */
+export function Name({ p }: { p: Product }) {
+  return <span className={`row__name${p.color ? ` row__name--${p.color}` : ''}`}>{p.nombre}</span>;
+}
+
+/** Selector «Ver precios en: Personal / Chica / Mediana…». Queda fijo mientras se recorre la sección. */
+export function SizePicker({ sizes, value, onChange }: { sizes: MatrixColumn[]; value: number | null; onChange(inches: number): void }) {
+  const { t } = useLang();
   return (
-    <li className={`item reveal${photo ? ' item--photo' : ''}${inMatrix ? ' item--matrix' : ''}`}
-      style={{ '--i': Math.min(index, 8) } as CSSProperties}>
-      <button className="item__btn" onClick={() => onOpen(p)} aria-haspopup="dialog">
-        {photo && (
-          <span className="item__photo">
-            <img src={photo.sm} alt="" width={640} height={640} loading="lazy" decoding="async"
-              onError={(e) => { const f = e.currentTarget.parentElement; if (f) f.hidden = true; }} />
+    <div className="sizepick" role="radiogroup" aria-label={t.pricesIn}>
+      <span className="sizepick__label" aria-hidden="true">{t.pricesIn}</span>
+      <div className="sizepick__opts" style={{ '--n': sizes.length } as CSSProperties}>
+        {sizes.map((c) => (
+          <button key={c.label} type="button" role="radio" aria-checked={value === c.inches}
+            className="sizepick__opt" onClick={() => c.inches != null && onChange(c.inches)}>
+            {c.inches != null && <PizzaSize inches={c.inches} scale={0.62} />}
+            <span className="sizepick__name">{c.label}</span>
+            {c.inches != null && <span className="sizepick__in">{c.inches}"</span>}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/** Fila compacta: nombre y precio en la misma línea; ingredientes en una línea chica debajo. */
+function Row({ p, photo, size, sized, hint, onOpen }: {
+  p: Product; photo: PhotoUrls | null; size: MatrixColumn | null; sized: boolean; hint?: boolean; onOpen(p: Product): void;
+}) {
+  const { t } = useLang();
+  const medal = p.etiquetas.includes('medalla');
+  const opts = splitOptions(p.opciones).map((o) => o.split(':')[0]).join(' · ');
+  const sub = [p.detalle, p.descripcion || opts].filter(Boolean).join(' · ');
+  let price: JSX.Element;
+  if (sized && size) {
+    const v = cellPrice(p, size);
+    price = v != null
+      ? <span className="price"><span className="sr-only">{size.label}{size.inches ? ` ${size.inches} ${t.inches}` : ''} </span>{money(v, p.moneda)}</span>
+      : <span className="price price--na"><span className="sr-only">{size.label}: {t.unavailable}</span><span aria-hidden="true">—</span></span>;
+  } else if (p.precio != null) {
+    price = <span className="price">{money(p.precio, p.moneda)}</span>;
+  } else {
+    price = (
+      <span className="row__vp">
+        {p.variantes.map((v) => (
+          <span key={v.etiqueta} className="row__vpi">
+            <span className="row__vpl">{v.etiqueta}</span> <span className="price">{money(v.precio, p.moneda)}</span>
           </span>
-        )}
-        <span className="item__text">
-          <span className="item__head">
-            <span className="item__name">{p.nombre}</span>
+        ))}
+      </span>
+    );
+  }
+  return (
+    <li className={`row${medal ? ' row--medal' : ''}${photo ? ' row--photo' : ''}`}>
+      <button className="row__btn" onClick={() => onOpen(p)} aria-haspopup="dialog">
+        <span className="row__main">
+          <span className="row__line">
+            {medal && <Medal size={22} />}
+            <Name p={p} />
             <Tags tags={p.etiquetas} />
-            {p.precio != null && <span className="item__single"><Prices p={p} /></span>}
+            <span className="row__price">{price}</span>
           </span>
-          {p.detalle && <span className="item__detail">{p.detalle}</span>}
-          {p.descripcion && <span className="item__desc">{p.descripcion}</span>}
-          {opts.length > 0 && <span className="item__opts">{opts.map((o) => o.split(':')[0]).join(' · ')}</span>}
-          {p.precio == null && !inMatrix && <Prices p={p} />}
+          {sub && <span className="row__sub">{sub}</span>}
         </span>
-        {inMatrix && (
-          <span className="item__cells">
-            {p.variantes.map((v) => (
-              <span key={v.etiqueta} className="cell">
-                <span className="cell__label" aria-hidden="true">{v.etiqueta}</span>
-                <span className="price"><span className="sr-only">{v.etiqueta} </span>{money(v.precio, p.moneda)}</span>
+        {photo && (
+          <span className="row__photo">
+            <img src={photo.sm} alt="" width={160} height={160} loading="lazy" decoding="async"
+              onError={(e) => { const f = e.currentTarget.parentElement; if (f) f.hidden = true; }} />
+            {hint && (
+              <span className="row__photohint" aria-hidden="true">
+                <svg width="12" height="12" viewBox="0 0 20 20"><circle cx="8.5" cy="8.5" r="6" fill="none" stroke="currentColor" strokeWidth="2.4" /><path d="m13 13 5 5" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" /></svg>
+                {t.seePhoto}
               </span>
-            ))}
+            )}
           </span>
         )}
       </button>
@@ -67,64 +116,124 @@ function Item({ p, photo, cols, onOpen, index }: { p: Product; photo: PhotoUrls 
   );
 }
 
-export function CategorySection({ section, photo, onOpen, query = '' }: Props) {
+function Chevron() {
+  return (
+    <svg className="acc__chev" width="18" height="18" viewBox="0 0 20 20" aria-hidden="true">
+      <path d="m5 7.5 5 5 5-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+interface Props {
+  section: Section;
+  open: boolean;
+  /** En búsqueda todo se muestra abierto y sin botón de cerrar. */
+  forced?: boolean;
+  /** Subcategorías como acordeones propios (grupo Beber). */
+  nested?: boolean;
+  sizes: MatrixColumn[];
+  size: MatrixColumn | null;
+  onSize(inches: number): void;
+  onToggle(id: string): void;
+  photo(p: Product): PhotoUrls | null;
+  onOpen(p: Product): void;
+}
+
+/** Una categoría como acordeón: fila compacta con nombre y número de productos. */
+export function CategorySection({ section, open, forced, nested, sizes, size, onSize, onToggle, photo, onOpen }: Props) {
+  const { t } = useLang();
   const { category, products } = section;
+  const id = category.id;
+  const isOpen = open || !!forced;
+  const empty = products.length === 0;
+  const legend = category.descripcion.includes(' | ');
+  const hasSized = products.some((p) => isSized(p, sizes));
+
   const groups: { name: string; items: Product[] }[] = [];
   for (const p of products) {
     const last = groups[groups.length - 1];
     if (last && last.name === p.subcategoria) last.items.push(p);
     else groups.push({ name: p.subcategoria, items: [p] });
   }
-  const isLegend = category.descripcion.includes(' | ');
-  const legend = isLegend ? category.descripcion : '';
-  const banner = CATEGORY_PHOTOS[category.id];
-  const headingId = `h-${category.id}`;
+  const subAccordions = !!nested && groups.length > 1 && groups.every((g) => g.name);
+
+  // «Ver foto» solo en el primer producto con foto de la sección.
+  const firstPhoto = products.find((p) => photo(p))?.id;
+  const list = (items: Product[]) => (
+    <ul className="rows" role="list">
+      {items.map((p) => (
+        <Row key={p.id} p={p} photo={photo(p)} size={size} sized={isSized(p, sizes)} hint={p.id === firstPhoto} onOpen={onOpen} />
+      ))}
+    </ul>
+  );
 
   return (
-    <section id={`cat-${category.id}`} className="section" aria-labelledby={headingId} tabIndex={-1}>
-      <header className="section__head reveal">
-        <h2 id={headingId} className="section__title"><span className="section__script">{category.nombre}</span></h2>
-        <span className="section__count">{products.length} {products.length === 1 ? 'opción' : 'opciones'}</span>
-        {category.descripcion && !isLegend && <p className="section__desc">{category.descripcion}</p>}
-      </header>
-
-      {banner && (
-        <figure className="section__photo reveal">
-          <img src={banner.src} srcSet={banner.srcSet} sizes="(min-width: 1100px) 1080px, 100vw"
-            width={banner.width} height={banner.height} alt={banner.alt} loading="lazy" decoding="async" />
-        </figure>
-      )}
-
-      {groups.map((g, i) => {
-        const cols = priceMatrix(g.items, legend);
-        return (
-          <div key={`${g.name}-${i}`} className={`group${cols ? ' group--matrix' : ''}`}
-            style={cols ? ({ '--cols': cols.length } as CSSProperties) : undefined}>
-            {(g.name || cols) && (
-              <div className="group__head reveal">
-                <h3 className="group__title">{g.name}</h3>
-                {cols && (
-                  <div className="group__cols" aria-hidden="true">
-                    {cols.map((c) => (
-                      <span key={c.label} className="colhead">
-                        <span className="colhead__label">{c.label}</span>
-                        {c.sub && <span className="colhead__sub">{c.sub}</span>}
-                      </span>
-                    ))}
-                  </div>
-                )}
-              </div>
-            )}
-            <ul key={query} className={`items${query ? ' items--found' : ''}`} role="list">
-              {g.items.map((p, idx) => (
-                <Item key={p.id} p={p} photo={photo(p)} cols={cols} onOpen={onOpen} index={idx} />
+    <section id={`cat-${id}`} className={`acc${isOpen ? ' is-open' : ''}${category.tipo ? ` acc--${category.tipo}` : ''}`}>
+      <h3 className="acc__h">
+        <button id={`h-${id}`} className="acc__head" aria-expanded={isOpen} aria-controls={`b-${id}`}
+          onClick={() => !forced && onToggle(id)} aria-disabled={forced || undefined}>
+          <span className="acc__text">
+            <span className="acc__name">{category.nombre}</span>
+            {!empty && <span className="acc__count">{t.options(products.length)}</span>}
+          </span>
+          {!forced && (
+            <span className="acc__action" aria-hidden="true">{isOpen ? t.hide : t.show}<Chevron /></span>
+          )}
+        </button>
+      </h3>
+      <div id={`b-${id}`} className="acc__body" role="region" aria-labelledby={`h-${id}`} hidden={!isOpen}>
+        {isOpen && (
+          <div className="acc__inner">
+            {empty && category.descripcion && <p className="acc__empty">{category.descripcion}</p>}
+            {/* Postres: logotipo de Galletas Angelinos, como en la carta impresa */}
+            {id === 'postres' && <img className="acc__partner" src={angelinos} alt="Galletas Angelinos · Desde 1999" loading="lazy" />}
+            {/* Cerveza artesanal: es de El Chivo Gruñón, cervecería hermana de Ochentos */}
+            {id === 'cerveza-artesanal' && <img className="acc__partner acc__partner--chivo" src={chivo} alt="El Chivo Gruñón · Terco por calidad · Cerveza artesanal, San Antonio de las Minas" loading="lazy" />}
+            {!empty && category.descripcion && !legend && <p className="acc__desc">{category.descripcion}</p>}
+            {hasSized && sizes.length > 1 && <SizePicker sizes={sizes} value={size?.inches ?? null} onChange={onSize} />}
+            {subAccordions
+              ? groups.map((g) => <SubAccordion key={g.name} id={`${id}-${g.name}`} name={g.name} count={g.items.length} forced={forced}>{list(g.items)}</SubAccordion>)
+              : groups.map((g, i) => (
+                <div key={`${g.name}-${i}`} className="sub">
+                  {g.name && <h4 className="sub__title">{g.name}</h4>}
+                  {list(g.items)}
+                </div>
               ))}
-            </ul>
+            {category.nota && <p className="acc__note">{category.nota}</p>}
+            {!forced && (
+              <button className="acc__close" onClick={() => onToggle(id)}>
+                {t.closeSection(category.nombre)}<Chevron />
+              </button>
+            )}
           </div>
-        );
-      })}
-
-      {category.nota && <p className="section__note reveal">{category.nota}</p>}
+        )}
+      </div>
     </section>
+  );
+}
+
+/** Subcategoría (Tinto, Blanco…) como acordeón propio, cerrado al inicio. */
+function SubAccordion({ id, name, count, forced, children }: { id: string; name: string; count: number; forced?: boolean; children: React.ReactNode }) {
+  const { t } = useLang();
+  const [open, setOpen] = useState(false);
+  const isOpen = open || !!forced;
+  const key = id.replace(/[^a-z0-9-]/gi, '');
+  return (
+    <div className={`subacc${isOpen ? ' is-open' : ''}`}>
+      <h4 className="subacc__h">
+        <button id={`sh-${key}`} className="subacc__head" aria-expanded={isOpen} aria-controls={`sb-${key}`}
+          onClick={() => !forced && setOpen((o) => !o)}>
+          <span className="acc__text">
+            <span className="subacc__name">{name}</span>
+            <span className="acc__count">{t.options(count)}</span>
+          </span>
+          {!forced && <span className="acc__action" aria-hidden="true">{isOpen ? t.hide : t.show}<Chevron /></span>}
+        </button>
+      </h4>
+      <div id={`sb-${key}`} role="region" aria-labelledby={`sh-${key}`} hidden={!isOpen} className="subacc__body"
+        style={{ '--n': count } as CSSProperties}>
+        {isOpen && children}
+      </div>
+    </div>
   );
 }

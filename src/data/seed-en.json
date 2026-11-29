@@ -1,0 +1,408 @@
+{
+  "_nota": "Borrador de traducción al inglés (noviembre 2026), pendiente de revisar con el menú en inglés oficial de Ochentos. Los nombres propios se conservan.",
+  "glossary": {
+    "Personal": "Personal",
+    "Chica": "Small",
+    "Mediana": "Medium",
+    "Grande": "Large",
+    "Familiar": "Family",
+    "Pinta": "Pint",
+    "Jarra": "Pitcher",
+    "Botella": "Bottle",
+    "Copa": "Glass",
+    "Individual": "Single",
+    "Para dos": "For two",
+    "Orden": "Order",
+    "1/2 orden": "Half order",
+    "3 piezas": "3 pieces",
+    "5 piezas": "5 pieces",
+    "9 piezas": "9 pieces",
+    "Porción": "Portion",
+    "Pollo": "Chicken",
+    "Camarón": "Shrimp",
+    "Con pollo": "With chicken",
+    "Con camarón": "With shrimp",
+    "De la casa": "House",
+    "Mezcal premium": "Premium mezcal",
+    "Tequila · opción A": "Tequila · option A",
+    "Tequila · opción B": "Tequila · option B",
+    "Mezcal · opción A": "Mezcal · option A",
+    "Mezcal · opción B": "Mezcal · option B",
+    "Tinto": "Red",
+    "Blanco": "White",
+    "Rosado": "Rosé",
+    "Claret": "Claret"
+  },
+  "categories": {
+    "promos": {
+      "nombre_en": "Deals",
+      "descripcion_en": "Ask about our current deals."
+    },
+    "temporada": {
+      "nombre_en": "Seasonal",
+      "descripcion_en": "Ask about our seasonal beers, seasonal desserts and weekly specials!"
+    },
+    "pizzas": {
+      "nombre_en": "Pizzas",
+      "descripcion_en": "Personal 10\"  |  Small 12\" · 8 slices  |  Medium 14\" · 12 slices  |  Large 16\" · 12 slices  |  Family 18\" · 16 slices"
+    },
+    "algo-diferente": {
+      "nombre_en": "Something different…"
+    },
+    "entradas": {
+      "nombre_en": "Starters"
+    },
+    "del-bar": {
+      "nombre_en": "From the bar",
+      "nota_en": "Add extra sauce! House-made sauces, +$20 MXN: Chipotle Ranch, Blue cheese, Ranch, BBQ, Honey chipotle, Buffalo, Pomodoro, Basil pesto and Alfredo."
+    },
+    "ensaladas": {
+      "nombre_en": "Salads"
+    },
+    "pastas": {
+      "nombre_en": "Pastas",
+      "nota_en": "Add bread to your pasta! (3) pieces of ciabatta bread + a side of butter, $45 MXN."
+    },
+    "postres": {
+      "nombre_en": "House desserts",
+      "descripcion_en": "By Angelinos · Since 1999",
+      "nota_en": "Ask about our seasonal desserts and weekly specials!"
+    },
+    "extras": {
+      "nombre_en": "Extras"
+    },
+    "cerveza-artesanal": {
+      "nombre_en": "Craft beer",
+      "descripcion_en": "El Chivo Gruñón · Official house beer",
+      "nota_en": "Ask about our seasonal beers! Visit our merch spot and find your favorite Chivo-Ochentos gear."
+    },
+    "bebidas-de-la-barra": {
+      "nombre_en": "Cocktails"
+    },
+    "vinos": {
+      "nombre_en": "Wine list"
+    },
+    "bebidas": {
+      "nombre_en": "Soft drinks"
+    },
+    "shots": {
+      "nombre_en": "Shots & digestifs"
+    }
+  },
+  "products": {
+    "pizza-triple-ochentos": {
+      "descripcion_en": "Pepperoni, artisanal ham, salami and garlic."
+    },
+    "pizza-especial": {
+      "nombre_en": "Special",
+      "descripcion_en": "Pepperoni, artisanal ham, red onion, black olives, mushrooms and green bell pepper."
+    },
+    "pizza-vegetariana": {
+      "nombre_en": "Vegetarian",
+      "descripcion_en": "Tomato, red onion, black olives, green bell pepper, mushrooms, feta cheese and garlic."
+    },
+    "pizza-triple-italiano": {
+      "nombre_en": "Triple Italian",
+      "descripcion_en": "Pepperoni, ricotta and basil pesto."
+    },
+    "pizza-salchicha": {
+      "nombre_en": "Sausage",
+      "descripcion_en": "Red onion, garlic, cherry tomatoes, green bell pepper, house-made Italian sausage and fresh basil."
+    },
+    "pizza-tres-quesos": {
+      "nombre_en": "Three Cheese",
+      "descripcion_en": "Ground beef, bacon, cheddar, provolone and mozzarella cheese, and caramelized bell pepper."
+    },
+    "pizza-colombiana": {
+      "nombre_en": "Colombian",
+      "descripcion_en": "Tomato, freshly roasted chicken, bacon, garlic and fresh basil."
+    },
+    "pizza-hawaiana": {
+      "nombre_en": "Hawaiian",
+      "descripcion_en": "Artisanal ham and pineapple with a pinch of sugar and cinnamon."
+    },
+    "pizza-margarita": {
+      "nombre_en": "Margherita",
+      "descripcion_en": "Tomato, garlic, olive oil and fresh basil."
+    },
+    "pizza-mexicana": {
+      "nombre_en": "Mexican",
+      "descripcion_en": "White onion, beans, fresh cilantro and house-made pork chorizo."
+    },
+    "pizza-pepperoni": {
+      "descripcion_en": "Classic pepperoni pizza."
+    },
+    "pizza-patriota": {
+      "descripcion_en": "House adobada pork, pomodoro-morita chile sauce base, pineapple, chives and fresh cilantro."
+    },
+    "pizza-camaron": {
+      "nombre_en": "Shrimp",
+      "descripcion_en": "Chives, caramelized bell pepper, fresh shrimp, garlic and fresh cilantro over honey chipotle sauce."
+    },
+    "pizza-tre-formaggi": {
+      "descripcion_en": "Goat cheese, blue cheese, mozzarella and sautéed mushrooms over Alfredo sauce."
+    },
+    "pizza-bbq": {
+      "descripcion_en": "Chives, red bell pepper, freshly roasted chicken, pineapple and gouda cheese over BBQ sauce."
+    },
+    "entrada-baja-californiana": {
+      "descripcion_en": "Assorted cheeses, pickled quail eggs, smoked marlin pâté, dates, strawberries, olives, olive oil and honey, all from the region."
+    },
+    "entrada-italiana": {
+      "nombre_en": "Italian",
+      "descripcion_en": "Italian prosciutto, cantimpalo chorizo, giardiniera, parmesan cubes, creamy gorgonzola, fontina cheese, grapes, melon, sun-dried tomatoes, pesto and house bread."
+    },
+    "entrada-caprese": {
+      "descripcion_en": "Fresh tomato, mozzarella and basil on freshly baked bread, topped with house pesto and parsley."
+    },
+    "entrada-champinones-al-ajillo": {
+      "nombre_en": "Garlic mushrooms",
+      "descripcion_en": "A spicy touch! Mushrooms, red onion and garlic sautéed in olive oil and seasoned butter. Served with house bread."
+    },
+    "bar-alitas": {
+      "nombre_en": "BBQ // Buffalo wings",
+      "descripcion_en": "Wings in BBQ, chipotle or house buffalo sauce, with carrot and jícama. Served with house ranch or blue cheese dressing."
+    },
+    "bar-alitas-vegetarianas": {
+      "nombre_en": "Vegetarian wings",
+      "descripcion_en": "House tempura cauliflower with carrot and fresh jícama and house ranch."
+    },
+    "bar-mozzarella-sticks": {
+      "descripcion_en": "Breaded and fried mozzarella sticks served with house pomodoro sauce."
+    },
+    "bar-jalapeno-poppers": {
+      "descripcion_en": "Breaded and fried jalapeños stuffed with cream cheese. Served with house ranch or blue cheese dressing."
+    },
+    "bar-zucchini-sticks": {
+      "descripcion_en": "Breaded and fried zucchini sticks served with house ranch."
+    },
+    "bar-papotas": {
+      "descripcion_en": "Potato wedges, nacho cheese, bacon bits, cilantro and a touch of house ranch."
+    },
+    "ensalada-ochentos": {
+      "nombre_en": "Ochentos (\"house\")",
+      "descripcion_en": "Fresh local lettuce, cherry tomatoes, red onion, kalamata olives, mushrooms and bell pepper with feta cheese. Served with house vinaigrette."
+    },
+    "ensalada-fattoush": {
+      "descripcion_en": "Fresh local lettuce, mixed peppers, cucumber, tomato, chives, parsley, kalamata olives and mint, served with crispy pita bread and house dressing."
+    },
+    "ensalada-espinacas": {
+      "nombre_en": "Spinach",
+      "descripcion_en": "Spinach, praline candied walnuts, pear, goat cheese, bacon and cranberries. Served with a honey vinaigrette made with local red wine."
+    },
+    "ensalada-blue-cheese": {
+      "nombre_en": "Blue Cheese salad",
+      "descripcion_en": "Fresh lettuce, tomato wedges, bacon, red onion, blue cheese crumbles, sun-dried cherry tomatoes and house blue cheese dressing."
+    },
+    "ensalada-orden-pollo": {
+      "nombre_en": "Chicken add-on"
+    },
+    "ensalada-orden-camaron": {
+      "nombre_en": "Shrimp add-on"
+    },
+    "pasta-frutti-vino-blanco": {
+      "nombre_en": "Frutti di Mare · white wine",
+      "descripcion_en": "Linguine sautéed in butter and white wine, garlic, yellow bell pepper with a touch of peperoncino and fresh seasonal seafood from our Baja."
+    },
+    "pasta-frutti-pomodoro": {
+      "descripcion_en": "Linguine sautéed in butter, salt and pepper with fresh seafood from our Baja, pomodoro sauce and a touch of parmesan."
+    },
+    "pasta-espaguetti-albondigas": {
+      "nombre_en": "Spaghetti with meatballs or Italian sausage",
+      "descripcion_en": "Spaghetti, pomodoro sauce, beef and pork meatballs with ricotta, parmesan and spices, or traditional Italian sausage, both house-made."
+    },
+    "pasta-pesto": {
+      "descripcion_en": "Spaghetti with our basil and walnut pesto, Reggianito parmesan and a touch of basil."
+    },
+    "pasta-pesto-cremosa": {
+      "nombre_en": "Creamy Pesto",
+      "descripcion_en": "Spaghetti with our basil and walnut pesto blend, Alfredo sauce, cream, white wine and a touch of basil and Reggianito parmesan."
+    },
+    "pasta-arma-tu-pasta": {
+      "descripcion_en": "Choose your pasta and sauce!",
+      "opciones_en": "Pasta: penne, spaghetti, linguine, fettuccine or macaroni / Sauce: pomodoro, Alfredo or vodka"
+    },
+    "pasta-linguini-alfredo": {
+      "nombre_en": "Linguine Alfredo",
+      "descripcion_en": "Linguine in house Alfredo sauce, ham, fresh mushrooms and basil as garnish."
+    },
+    "pasta-lasagna": {
+      "descripcion_en": "Homemade pasta, ground beef, bolognese sauce, béchamel, mozzarella and pomodoro sauce. With a touch of basil."
+    },
+    "pasta-fettuccine-alfredo": {
+      "descripcion_en": "Fettuccine in house Alfredo sauce, with chicken or fresh shrimp and basil."
+    },
+    "pasta-carbonara": {
+      "descripcion_en": "Penne, carbonara cream, pork belly and pecorino cheese."
+    },
+    "pasta-bolognesa": {
+      "nombre_en": "Bolognese",
+      "descripcion_en": "Spaghetti in house sauce with vegetables, ground beef, thyme, parsley, basil and a touch of red wine."
+    },
+    "pasta-espaguetti-con-carne": {
+      "nombre_en": "Spaghetti with meat",
+      "descripcion_en": "Spaghetti, ground beef, spinach and portobello mushroom in pomodoro sauce."
+    },
+    "pasta-macarrones-con-queso": {
+      "nombre_en": "Mac and cheese",
+      "descripcion_en": "A classic, Ochentos Pizza style. Choose your protein!",
+      "opciones_en": "Shrimp +$30 / Meatball +$25 / Chicken +$20 / Bacon +$20"
+    },
+    "pasta-para-ninos": {
+      "nombre_en": "Kids' pasta",
+      "descripcion_en": "Elbow pasta with pomodoro, Alfredo and chicken."
+    },
+    "postre-pay": {
+      "nombre_en": "Cheesecake or banana pie",
+      "descripcion_en": "Served with seasonal fruit."
+    },
+    "postre-pastel-chocolate": {
+      "nombre_en": "Chocolate cake",
+      "descripcion_en": "Sold by the slice."
+    },
+    "postre-tarta-manzana": {
+      "nombre_en": "Apple tart"
+    },
+    "postre-tiramisu": {
+      "nombre_en": "Tiramisu",
+      "descripcion_en": "Homemade, with coffee liqueur, espresso, cocoa and ricotta cheese."
+    },
+    "postre-docena-surtida": {
+      "nombre_en": "Assorted dozen",
+      "opciones_en": "Rugelach: filled with raspberry jam and white chocolate, dusted with sugar and cinnamon / Rum and walnut: rum and walnut cookies covered in powdered sugar / Cajeta kisses: cookie filled with cajeta, covered in powdered sugar / Apricot bars: shortbread bars with apricot jam and glaze"
+    },
+    "extra-orden-pan": {
+      "nombre_en": "Bread",
+      "descripcion_en": "(3) pieces of house bread + a side of butter."
+    },
+    "extra-orden-pollo": {
+      "nombre_en": "Chicken add-on"
+    },
+    "extra-orden-camaron": {
+      "nombre_en": "Shrimp add-on"
+    },
+    "extra-salchicha-italiana": {
+      "nombre_en": "Italian sausage",
+      "descripcion_en": "House-made."
+    },
+    "extra-albondiga": {
+      "nombre_en": "Meatball",
+      "descripcion_en": "Beef, pork and ricotta cheese. House-made."
+    },
+    "extra-salsas": {
+      "nombre_en": "Sauces",
+      "descripcion_en": "House-made!",
+      "opciones_en": "Chipotle Ranch / Blue cheese / Ranch / BBQ / Honey chipotle / Buffalo / Pomodoro / Basil pesto / Alfredo"
+    },
+    "cerveza-sin-traduccion": {
+      "nombre_en": "Sin Traducción"
+    },
+    "cerveza-michelada": {
+      "descripcion_en": "House beer with house clamato mix."
+    },
+    "coctel-love-potion": {
+      "descripcion_en": "Gin, raspberry liqueur and lemon."
+    },
+    "coctel-peliroja": {
+      "descripcion_en": "Gin and pecosita."
+    },
+    "coctel-patriota": {
+      "descripcion_en": "Mezcal, mineral water, cucumber, mint, madrileña syrup and a twist of lime."
+    },
+    "coctel-mezcalita-nochebuena": {
+      "descripcion_en": "Mezcal, cinnamon syrup with rosemary and hibiscus."
+    },
+    "coctel-kombucha-rita": {
+      "descripcion_en": "Tequila, “Euodia” kombucha and honey, with a salted rim and rosemary garnish."
+    },
+    "coctel-sunshine": {
+      "descripcion_en": "Tequila, orange juice and Torani strawberry syrup. Garnished with a fresh orange slice and a cherry."
+    },
+    "coctel-capirucho": {
+      "descripcion_en": "Classic Captain Morgan rum and Coca-Cola."
+    },
+    "coctel-tamarindo": {
+      "nombre_en": "Tamarind",
+      "descripcion_en": "White rum, vodka, lime juice, syrup, “Fresca” soda and Coca-Cola. Garnished with tamarind."
+    },
+    "coctel-sangria": {
+      "nombre_en": "Sangria",
+      "descripcion_en": "Fresh lime, mineral water, local red wine and natural syrup."
+    },
+    "coctel-clericot": {
+      "descripcion_en": "Rosé wine, mineral water, lime and syrup, with chopped apple, peach and grapes."
+    },
+    "coctel-gin-tonic": {
+      "descripcion_en": "Gin, tonic water, a twist of lime and rosemary."
+    },
+    "coctel-margarita": {
+      "descripcion_en": "Classic or jalapeño."
+    },
+    "coctel-negroni": {
+      "descripcion_en": "Gin, Campari and sweet vermouth."
+    },
+    "coctel-manhattan": {
+      "descripcion_en": "Whiskey, sweet vermouth and Angostura."
+    },
+    "coctel-insomniac": {
+      "descripcion_en": "Frangelico, Kahlúa, coffee and milk."
+    },
+    "coctel-carajillo": {
+      "descripcion_en": "Licor 43, coffee, cinnamon and rosemary."
+    },
+    "coctel-mohito": {
+      "descripcion_en": "White rum, sugar, mint, lime juice and “Fresca” soda."
+    },
+    "coctel-digestivos": {
+      "nombre_en": "Digestifs"
+    },
+    "vino-corona-tinto-casa": {
+      "nombre_en": "House"
+    },
+    "vino-corona-blanco-sauvignon": {
+      "nombre_en": "House"
+    },
+    "vino-corona-blanco-chardonnay": {
+      "nombre_en": "House"
+    },
+    "vino-corona-rosado-casa": {
+      "nombre_en": "House",
+      "descripcion_en": "Rosé"
+    },
+    "vino-magoni": {
+      "descripcion_en": "Sangiovese / Cabernet"
+    },
+    "bebida-agua-fresca": {
+      "nombre_en": "Agua fresca",
+      "descripcion_en": "Ask about today's agua fresca flavors!"
+    },
+    "bebida-pecosita": {
+      "descripcion_en": "Sparkling or still lemonade with bits of strawberry."
+    },
+    "bebida-soda-italiana": {
+      "nombre_en": "Creamy Italian soda",
+      "descripcion_en": "Mineral water, flavored syrup, creamy milk and whipped cream, topped with a cherry.",
+      "opciones_en": "Strawberry / Mango / Kiwi / Passion fruit / Vanilla / Peach"
+    },
+    "bebida-marea-baja": {
+      "descripcion_en": "Root beer, vanilla ice cream and whipped cream, topped with a cherry."
+    },
+    "bebida-euodia-kombucha": {
+      "opciones_en": "Lemonade with mint / Basil and pineapple / Raspberry with ginger and lemon"
+    },
+    "bebida-milkshake": {
+      "descripcion_en": "Vanilla ice cream shake topped with whipped cream, sprinkles and a cherry.",
+      "opciones_en": "Vanilla / Strawberry / Chocolate / Marzipan / Oreo / Brownie-cherry"
+    },
+    "bebida-refrescos": {
+      "nombre_en": "Sodas"
+    },
+    "bebida-agua-mineral": {
+      "nombre_en": "Mineral water"
+    },
+    "bebida-cafe-te": {
+      "nombre_en": "Regular coffee // Hot tea",
+      "descripcion_en": "Ask about our tea flavors!"
+    }
+  }
+}

@@ -1,0 +1,156 @@
+/**
+ * Español / English. El contenido en inglés vive en el mismo menu.xlsx
+ * (columnas *_en y hoja «Traducciones»); los textos de la página, aquí.
+ * Si falta una traducción se muestra el español: nunca queda un hueco.
+ */
+import { fold } from './format';
+import type { Lang, Menu } from './types';
+
+export const LANGS: Record<Lang, { label: string; name: string; htmlLang: string }> = {
+  es: { label: 'ES', name: 'Español', htmlLang: 'es-MX' },
+  en: { label: 'EN', name: 'English', htmlLang: 'en' },
+};
+
+/** Menú con los textos del idioma elegido en los campos de siempre. */
+export function localizeMenu(menu: Menu, lang: Lang): Menu {
+  if (lang === 'es') return menu;
+  const g = menu.glossary ?? {};
+  const tr = (s: string) => (s ? g[fold(s)] ?? s : s);
+  return {
+    ...menu,
+    categories: menu.categories.map((c) => ({
+      ...c,
+      nombre: c.nombre_en || c.nombre,
+      descripcion: c.descripcion_en || c.descripcion,
+      nota: c.nota_en || c.nota,
+    })),
+    products: menu.products.map((p) => ({
+      ...p,
+      nombre: p.nombre_en || p.nombre,
+      detalle: p.detalle_en || p.detalle,
+      descripcion: p.descripcion_en || p.descripcion,
+      opciones: p.opciones_en || p.opciones,
+      subcategoria: tr(p.subcategoria),
+      variantes: p.variantes.map((v) => ({ ...v, etiqueta: tr(v.etiqueta) })),
+    })),
+  };
+}
+
+const ES = {
+  viewMenu: 'Ver el menú',
+  scrollToMenu: 'Bajar al menú',
+  branch: 'Sucursal',
+  about: 'Sobre Ochentos',
+  menu: 'Menú',
+  tagline: '¡Del campo sólo lo mejor!',
+  search: 'Buscar en el menú',
+  searchPlaceholder: 'Busca un platillo o ingrediente',
+  closeSearch: 'Cerrar búsqueda',
+  categories: 'Categorías del menú',
+  backHome: 'Volver al inicio',
+  backTop: 'Volver arriba',
+  loading: 'Cargando menú',
+  loadError: 'No pudimos cargar el menú',
+  retry: 'Intentar de nuevo',
+  noResults: (q: string) => `Sin resultados para “${q}”`,
+  noResultsHint: 'Pruebe con otro platillo o ingrediente, por ejemplo “pesto” o “camarón”.',
+  seeAll: 'Ver todo el menú',
+  results: (n: number) => `${n} resultado(s)`,
+  options: (n: number) => `${n} ${n === 1 ? 'opción' : 'opciones'}`,
+  sizes: 'Tamaños',
+  inches: 'pulgadas',
+  unavailable: 'no disponible',
+  price: 'Precio',
+  close: 'Cerrar',
+  directions: 'Cómo llegar',
+  otherMenu: (b: string) => `Menú de ${b}`,
+  homePage: 'Página de Ochentos Pizza',
+  prices: 'Precios en pesos mexicanos (MXN).',
+  newSeal: '¡Nuevo!',
+  newLabel: 'Nuevo',
+  medal: 'Cerveza premiada',
+  flag: 'Bandera de México',
+  vegetariano: 'Vegetariano',
+  picante: 'Picante',
+  appearance: 'Apariencia',
+  light: 'Claro',
+  dark: 'Oscuro',
+  language: 'Idioma',
+  demo: 'Propuesta de diseño · aún no es el sitio oficial',
+  groups: { comer: 'Comer', beber: 'Beber', postres: 'Postres' },
+  groupsNav: 'Secciones del menú',
+  pricesIn: 'Ver precios en:',
+  vegFilter: 'Vegetariano',
+  vegEmpty: 'Por ahora no hay platillos marcados como vegetarianos.',
+  toIndex: 'Categorías',
+  toIndexLabel: 'Volver al índice de categorías',
+  changeBranch: 'Cambiar de sucursal',
+  count: (n: number) => `${n} ${n === 1 ? 'producto' : 'productos'}`,
+  from: 'desde',
+  show: 'Ver',
+  hide: 'Ocultar',
+  closeSection: (n: string) => `Cerrar ${n.replace(/…$/, '').toLowerCase()}`,
+  hint: 'Toca una categoría para ver sus platillos.',
+  seePhoto: 'Ver foto',
+};
+
+const EN: typeof ES = {
+  viewMenu: 'View the menu',
+  scrollToMenu: 'Scroll to the menu',
+  branch: 'Location',
+  about: 'About Ochentos',
+  menu: 'Menu',
+  tagline: 'Only the best from the countryside!',
+  search: 'Search the menu',
+  searchPlaceholder: 'Search a dish or ingredient',
+  closeSearch: 'Close search',
+  categories: 'Menu categories',
+  backHome: 'Back to top',
+  backTop: 'Back to top',
+  loading: 'Loading menu',
+  loadError: 'We couldn’t load the menu',
+  retry: 'Try again',
+  noResults: (q: string) => `No results for “${q}”`,
+  noResultsHint: 'Try another dish or ingredient, for example “pesto” or “shrimp”.',
+  seeAll: 'See the whole menu',
+  results: (n: number) => `${n} result${n === 1 ? '' : 's'}`,
+  options: (n: number) => `${n} ${n === 1 ? 'item' : 'items'}`,
+  sizes: 'Sizes',
+  inches: 'inches',
+  unavailable: 'not available',
+  price: 'Price',
+  close: 'Close',
+  directions: 'Directions',
+  otherMenu: (b: string) => `${b} menu`,
+  homePage: 'Ochentos Pizza website',
+  prices: 'Prices in Mexican pesos (MXN).',
+  newSeal: 'New!',
+  newLabel: 'New',
+  medal: 'Award-winning beer',
+  flag: 'Mexican flag',
+  vegetariano: 'Vegetarian',
+  picante: 'Spicy',
+  appearance: 'Appearance',
+  light: 'Light',
+  dark: 'Dark',
+  language: 'Language',
+  demo: 'Design proposal · not the official site yet',
+  groups: { comer: 'Eat', beber: 'Drink', postres: 'Desserts' },
+  groupsNav: 'Menu sections',
+  pricesIn: 'Show prices for:',
+  vegFilter: 'Vegetarian',
+  vegEmpty: 'No dishes are marked as vegetarian yet.',
+  toIndex: 'Categories',
+  toIndexLabel: 'Back to the category list',
+  changeBranch: 'Change location',
+  count: (n: number) => `${n} ${n === 1 ? 'item' : 'items'}`,
+  from: 'from',
+  show: 'Show',
+  hide: 'Hide',
+  closeSection: (n: string) => `Close ${n.replace(/…$/, '').toLowerCase()}`,
+  hint: 'Tap a category to see its dishes.',
+  seePhoto: 'See photo',
+};
+
+export type Strings = typeof ES;
+export const STRINGS: Record<Lang, Strings> = { es: ES, en: EN };

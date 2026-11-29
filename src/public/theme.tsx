@@ -1,9 +1,10 @@
+import { useLang } from './lang';
 import { useCallback, useEffect, useState } from 'react';
 import { flushSync } from 'react-dom';
 
 export type Theme = 'light' | 'dark';
 const KEY = 'ochentos-tema';
-const THEME_COLOR: Record<Theme, string> = { light: '#ffffff', dark: '#0e0d0c' };
+const THEME_COLOR: Record<Theme, string> = { light: '#f3eee5', dark: '#121110' };
 
 function stored(): Theme | null {
   try {
@@ -75,26 +76,27 @@ export function useTheme(): [Theme, (t: Theme, from?: { x: number; y: number }) 
 /** Selector con las dos opciones siempre visibles: Claro · Oscuro. */
 export function ThemeToggle({ variant = 'plain' }: { variant?: 'plain' | 'photo' | 'compact' }) {
   const [theme, setTheme] = useTheme();
+  const { t } = useLang();
   const pick = (t: Theme) => (e: React.MouseEvent<HTMLButtonElement>) => {
     if (t === theme) return;
     const r = e.currentTarget.getBoundingClientRect();
     setTheme(t, { x: r.left + r.width / 2, y: r.top + r.height / 2 });
   };
   return (
-    <div className={`theme theme--${variant}`} role="group" aria-label="Apariencia">
+    <div className={`theme theme--${variant}`} role="group" aria-label={t.appearance}>
       <span className="theme__thumb" data-pos={theme} aria-hidden="true" />
       <button type="button" className="theme__opt" aria-pressed={theme === 'light'} onClick={pick('light')}>
         <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
           <circle cx="12" cy="12" r="4.5" fill="none" stroke="currentColor" strokeWidth="2" />
           <path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
         </svg>
-        <span>Claro</span>
+        <span>{t.light}</span>
       </button>
       <button type="button" className="theme__opt" aria-pressed={theme === 'dark'} onClick={pick('dark')}>
         <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
           <path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
         </svg>
-        <span>Oscuro</span>
+        <span>{t.dark}</span>
       </button>
     </div>
   );

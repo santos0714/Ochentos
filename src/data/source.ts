@@ -17,6 +17,13 @@ export function setEmbeddedMenu(get: () => ArrayBuffer) {
   embedded = get;
 }
 
+/** Vista previa: ilustraciones de ejemplo por id de producto (nunca en el sitio publicado). */
+let demoPhotos: Record<string, string> | null = null;
+export function setDemoPhotos(map: Record<string, string>) {
+  demoPhotos = map;
+}
+const DEMO = 'demo:';
+
 export class MenuFileError extends Error {}
 
 /** Descarga el menu.xlsx publicado, siempre la versión más reciente. */
@@ -42,11 +49,29 @@ export async function parseMenuFile(buf: ArrayBuffer, name = MENU_FILE): Promise
   return parseMenu(sheets);
 }
 
+let preloaded: Promise<Menu> | null = null;
+
+/** Empieza a descargar el menú mientras el cliente elige idioma. */
+export function preloadMenu(): void {
+  if (!preloaded) preloaded = readPublishedMenu().catch((e) => { preloaded = null; throw e; });
+  preloaded.catch(() => undefined);
+}
+
+/** Menú público: usa la descarga anticipada si la hay (una sola vez; reintentar descarga de nuevo). */
+export function loadPublishedMenu(): Promise<Menu> {
+  const p = preloaded;
+  preloaded = null;
+  return p ?? readPublishedMenu();
+}
+
 /** Menú público: lo publicado y válido. Las filas con errores se omiten y se avisan en la consola. */
-export async function loadPublishedMenu(): Promise<Menu> {
+async function readPublishedMenu(): Promise<Menu> {
   const parsed = await parseMenuFile(await fetchMenuFile());
   if (parsed.errors.length) {
-    console.warn(`[menú] ${parsed.errors.length} fila(s) con errores se omitieron. Revise el archivo en /admin/.`, parsed.errors);
+    console.warn(`[menú] ${parsed.errors.length} fila(s) con errores se omitieron. Revíselo con: npm run revisar`, parsed.errors);
+  }
+  if (demoPhotos) {
+    for (const p of parsed.menu.products) if (!p.imagen && demoPhotos[p.id]) p.imagen = DEMO + p.id;
   }
   if (!parsed.menu.products.length) {
     throw new MenuFileError(parsed.errors[0]?.message ?? 'El archivo del menú no tiene productos.');
@@ -55,6 +80,10 @@ export async function loadPublishedMenu(): Promise<Menu> {
 }
 
 export function photoUrls(name: string): PhotoUrls {
+  if (name.startsWith(DEMO) && demoPhotos?.[name.slice(DEMO.length)]) {
+    const url = demoPhotos[name.slice(DEMO.length)];
+    return { sm: url, lg: url };
+  }
   const url = `${BASE}${PHOTOS_DIR}/${encodeURIComponent(name)}`;
   return { sm: url, lg: url };
 }

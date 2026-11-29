@@ -7,6 +7,7 @@ import terraza1600 from '../assets/terraza-1600.webp';
 import terraza900 from '../assets/terraza-900.webp';
 import pizzas1200 from '../assets/pizzas-1200.webp';
 import pizzas700 from '../assets/pizzas-700.webp';
+import centro765 from '../assets/centro-765.webp';
 
 export interface BrandPhoto {
   src: string;
@@ -14,6 +15,8 @@ export interface BrandPhoto {
   width: number;
   height: number;
   alt: string;
+  /** Encuadre al recortar (object-position). */
+  position?: string;
 }
 
 export const HERO_PHOTO: BrandPhoto = {
@@ -22,6 +25,16 @@ export const HERO_PHOTO: BrandPhoto = {
   width: 1600,
   height: 1066,
   alt: 'Terraza de Ochentos con mesas de madera y vista a los cerros de San Antonio de las Minas',
+};
+
+/** Fachada de la sucursal Centro Histórico (foto proporcionada por el cliente, noviembre 2026). */
+export const HERO_PHOTO_CENTRO: BrandPhoto = {
+  src: centro765,
+  srcSet: `${centro765} 765w`,
+  width: 765,
+  height: 1020,
+  alt: 'Patio de Ochentos Pizza Centro Histórico con la fachada blanca, mesas de madera y palmeras',
+  position: '50% 30%',
 };
 
 /** Foto de ambiente opcional al inicio de una categoría (por id de categoría). */

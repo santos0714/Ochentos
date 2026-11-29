@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { money, splitOptions } from '../lib/format';
 import type { PhotoUrls, Product } from '../lib/types';
-import { Tags } from './Tags';
+import { Medal, Tags } from './Tags';
+import { useLang } from './lang';
 
 interface Props {
   product: Product | null;
@@ -44,6 +45,7 @@ export function ProductDialog({ product, photo, categoryName, onClose }: Props) 
     }
   }, [product, photo, categoryName]);
 
+  const { t } = useLang();
   const opts = shown ? splitOptions(shown.p.opciones) : [];
   return (
     <dialog
@@ -55,7 +57,7 @@ export function ProductDialog({ product, photo, categoryName, onClose }: Props) 
     >
       {shown && (
         <article className="sheet__card">
-          <button className="sheet__close" onClick={onClose} aria-label="Cerrar">
+          <button className="sheet__close" onClick={onClose} aria-label={t.close}>
             <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" /></svg>
           </button>
           {shown.photo?.lg && (
@@ -67,7 +69,9 @@ export function ProductDialog({ product, photo, categoryName, onClose }: Props) 
           <div className="sheet__body">
             <p className="sheet__cat">{shown.cat}{shown.p.subcategoria ? ` · ${shown.p.subcategoria}` : ''}</p>
             <h2 id="sheet-title" className="sheet__name">
-              {shown.p.nombre} <Tags tags={shown.p.etiquetas} />
+              {shown.p.etiquetas.includes('medalla') && <Medal size={40} />}
+              <span className={shown.p.color ? `name--${shown.p.color}` : undefined}>{shown.p.nombre}</span>{' '}
+              <Tags tags={shown.p.etiquetas} />
             </h2>
             {shown.p.detalle && <p className="sheet__detail">{shown.p.detalle}</p>}
             {shown.p.descripcion && <p className="sheet__desc">{shown.p.descripcion}</p>}
@@ -85,7 +89,7 @@ export function ProductDialog({ product, photo, categoryName, onClose }: Props) 
             )}
             <dl className="sheet__prices">
               {shown.p.precio != null ? (
-                <div><dt>Precio</dt><dd>{money(shown.p.precio, shown.p.moneda)}</dd></div>
+                <div><dt>{t.price}</dt><dd>{money(shown.p.precio, shown.p.moneda)}</dd></div>
               ) : (
                 shown.p.variantes.map((v) => (
                   <div key={v.etiqueta}><dt>{v.etiqueta}</dt><dd>{money(v.precio, shown.p.moneda)}</dd></div>

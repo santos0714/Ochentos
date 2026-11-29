@@ -1,19 +1,34 @@
 import logoWhite from '../assets/logo-blanco.png';
+import wordmark from '../assets/logo-wordmark.png';
 import { BRAND } from '../config/brand';
+import type { Branch } from '../config/branches';
+import { useLang } from './lang';
 
-export function Footer() {
+const BASE = import.meta.env.BASE_URL;
+
+export function Footer({ branch, others, linkOthers = true }: { branch: Branch; others: Branch[]; linkOthers?: boolean }) {
+  const { t } = useLang();
   return (
     <footer className="footer">
       <div className="footer__inner">
-        <img className="footer__logo" src={logoWhite} width={1161} height={229} alt={BRAND.name} loading="lazy" />
+        {branch.fullLogo
+          ? <img className="footer__logo" src={logoWhite} width={1161} height={229} alt={BRAND.name} loading="lazy" />
+          : <img className="footer__logo footer__logo--wordmark" src={wordmark} width={1161} height={125} alt={BRAND.name} loading="lazy" />}
+        <p className="footer__branch">{branch.nombre}</p>
         <ul className="footer__links" role="list">
-          <li><a href={BRAND.maps} target="_blank" rel="noopener">Cómo llegar</a></li>
-          <li><a href={BRAND.phoneHref}>{BRAND.phone}</a></li>
+          {branch.maps && <li><a href={branch.maps} target="_blank" rel="noopener">{t.directions}</a></li>}
+          {branch.phone && branch.phoneHref && <li><a href={branch.phoneHref}>{branch.phone}</a></li>}
           <li><a href={BRAND.instagram} target="_blank" rel="noopener">Instagram</a></li>
           <li><a href={BRAND.facebook} target="_blank" rel="noopener">Facebook</a></li>
-          <li><a href={BRAND.site}>ochentos.com</a></li>
+          {/* La página de inicio vive en la raíz del mismo sitio */}
+          <li><a href={BASE}>{t.homePage}</a></li>
         </ul>
-        <p className="footer__note">{BRAND.pricesNote}</p>
+        {linkOthers && others.map((b) => (
+          <a key={b.id} className="footer__other" href={`${BASE}${b.path}/`}>
+            {t.otherMenu(b.nombre)} <span aria-hidden="true">→</span>
+          </a>
+        ))}
+        <p className="footer__note">{t.prices}</p>
         <p className="footer__tag">{BRAND.hashtag}</p>
       </div>
     </footer>

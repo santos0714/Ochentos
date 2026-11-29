@@ -8,24 +8,33 @@
 @import '@fontsource/old-standard-tt/400.css';
 
 /*
-  Concepto: «mesa en el valle». Papel blanco y tinta cálida para leer bien en la
-  terraza a pleno sol; la fotografía real del lugar pone el color, y el rojo de
-  marca aparece solo en los títulos en script. De noche, el mismo menú en carbón.
+  Concepto: «mesa en el valle». Papel cálido con grano y tinta oscura para leer
+  bien en la terraza a pleno sol; la fotografía real del lugar pone el color, y el
+  rojo de marca aparece solo en los títulos en script. De noche, el mismo menú en carbón.
+  Relieve suave (neumorfismo) solo en lo que se toca: categorías, botones y selectores;
+  las listas de platillos quedan planas para leerse sin ruido.
   Rejilla: una columna en teléfono; en escritorio, precios en columnas alineadas.
 */
 :root {
   color-scheme: light;
-  --bg: #ffffff;
-  --surface: #ffffff;
+  --bg: #f3eee5;           /* papel cálido (antes blanco puro) */
+  --surface: #f3eee5;      /* mismo tono que el fondo: el relieve lo dan las sombras */
   --ink: #141210;
   --ink-2: #4a453e;
-  --rule: #d9d3c9;
-  --muted-bg: #f3f0ea;
-  --band: #f6f3ee;
-  --red: #b01e17;          /* rojo de marca (#DE1616) oscurecido para texto: 6.9:1 sobre blanco */
-  --red-soft: #fbe8e5;
+  --rule: #d8d0c2;
+  --muted-bg: #e9e3d8;
+  --band: #ece6db;
+  --red: #b01e17;          /* rojo de marca (#DE1616) oscurecido para texto: 6:1 sobre el papel */
+  --red-soft: #f7e3dd;
   --olive: #4b5733;
   --gold: #7c5e10;
+  --green: #1f7a35;        /* nombres en verde de la carta impresa */
+  --accent: #b9480b;       /* naranja de marca (#F0701E) oscurecido: botón «De temporada» */
+  --accent-soft: #f9e9da;
+  --open-bg: #f9f2e6;      /* tono de la sección abierta (cálido, como el papel de la carta) */
+  --pizza: #f8e9c6;
+  --pizza-edge: #dcbf7f;
+  --pizza-slice: #f5c12a;
   --warn: #f6e6b4;
   --ok: #dcebd6;
   --err: #f6dcd6;
@@ -35,6 +44,20 @@
   --footer-bg: #141210;
   --footer-ink: #f3eee6;
   --shadow: 0 1px 2px rgba(20, 18, 16, 0.08), 0 14px 34px -18px rgba(20, 18, 16, 0.4);
+
+  /* Textura: grano de papel, muy tenue (SVG con ruido, se repite en mosaico) */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .32 0 0 0 0 .25 0 0 0 0 .17 0 0 0 .11 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+
+  /* Relieve (neumorfismo): luz arriba a la izquierda, sombra abajo a la derecha */
+  --neu-hi: rgba(255, 255, 255, 0.92);
+  --neu-lo: rgba(110, 86, 56, 0.26);
+  --raise: -6px -6px 14px var(--neu-hi), 6px 6px 16px var(--neu-lo);
+  --raise-sm: -3px -3px 8px var(--neu-hi), 3px 3px 9px var(--neu-lo);
+  --inset: inset 3px 3px 7px var(--neu-lo), inset -3px -3px 7px var(--neu-hi);
+  --card: transparent;      /* relleno de tarjetas en relieve (en claro, el papel mismo) */
+  --card-hi: transparent;   /* relleno de botones en relieve */
+  --well: transparent;      /* fondo de canales hundidos */
+  --thumb: var(--bg);       /* pestaña o selector elegido */
 
   --f-western: 'Rye', 'Georgia', serif;
   --f-script: 'Yellowtail', 'Brush Script MT', cursive;
@@ -56,17 +79,24 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
     color-scheme: dark;
-    --bg: #0e0d0c;
-    --surface: #191816;
+    --bg: #121110;
+    --surface: #1e1c19;
     --ink: #f8f4ee;
     --ink-2: #c9c1b4;
-    --rule: #36322d;
-    --muted-bg: #23211e;
-    --band: #151412;
-    --red: #ff7464;
-    --red-soft: #3d1d18;
+    --rule: #39342e;
+    --muted-bg: #25221e;
+    --band: #171512;
+    --red: #f2554a;
+    --red-soft: #3a1d18;
     --olive: #b8c78f;
     --gold: #e3c068;
+    --green: #7fd48c;
+    --accent: #ff9c57;
+    --accent-soft: #352213;
+    --open-bg: #221c17;
+    --pizza: #d9bd7c;
+    --pizza-edge: #a88a4c;
+    --pizza-slice: #f5c12a;
     --warn: #4a3d16;
     --ok: #1f3420;
     --err: #4a201b;
@@ -74,21 +104,40 @@
     --chip-on-ink: #0e0d0c;
     --footer-bg: #000000;
     --shadow: 0 1px 2px rgba(0, 0, 0, 0.5), 0 18px 44px -18px rgba(0, 0, 0, 0.9);
+    --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .95 0 0 0 0 .88 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    --neu-hi: rgba(255, 245, 230, 0.055);
+    --neu-lo: rgba(0, 0, 0, 0.62);
+    /* En oscuro el relieve no se logra con luz y sombra del mismo tono: las superficies
+       elevadas son un poco más claras, con un filo de luz arriba y sombra abajo. */
+    --card: #1d1b18;
+    --card-hi: #292622;
+    --well: #0b0a09;
+    --thumb: #34302b;
+    --raise: inset 0 1px 0 rgba(255, 240, 220, 0.07), 0 2px 4px rgba(0, 0, 0, 0.45), 0 12px 26px -14px rgba(0, 0, 0, 0.9);
+    --raise-sm: inset 0 1px 0 rgba(255, 240, 220, 0.08), 0 2px 3px rgba(0, 0, 0, 0.5), 0 6px 14px -8px rgba(0, 0, 0, 0.8);
+    --inset: inset 0 2px 6px rgba(0, 0, 0, 0.7), inset 0 -1px 0 rgba(255, 240, 220, 0.05);
   }
 }
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --bg: #0e0d0c;
-  --surface: #191816;
+  --bg: #121110;
+  --surface: #1e1c19;
   --ink: #f8f4ee;
   --ink-2: #c9c1b4;
-  --rule: #36322d;
-  --muted-bg: #23211e;
-  --band: #151412;
-  --red: #ff7464;
-  --red-soft: #3d1d18;
+  --rule: #39342e;
+  --muted-bg: #25221e;
+  --band: #171512;
+  --red: #f2554a;
+  --red-soft: #3a1d18;
   --olive: #b8c78f;
   --gold: #e3c068;
+  --green: #7fd48c;
+  --accent: #ff9c57;
+  --accent-soft: #352213;
+  --open-bg: #221c17;
+  --pizza: #d9bd7c;
+  --pizza-edge: #a88a4c;
+  --pizza-slice: #f5c12a;
   --warn: #4a3d16;
   --ok: #1f3420;
   --err: #4a201b;
@@ -96,6 +145,18 @@
   --chip-on-ink: #0e0d0c;
   --footer-bg: #000000;
   --shadow: 0 1px 2px rgba(0, 0, 0, 0.5), 0 18px 44px -18px rgba(0, 0, 0, 0.9);
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .95 0 0 0 0 .88 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --neu-hi: rgba(255, 245, 230, 0.055);
+  --neu-lo: rgba(0, 0, 0, 0.62);
+  /* En oscuro el relieve no se logra con luz y sombra del mismo tono: las superficies
+     elevadas son un poco más claras, con un filo de luz arriba y sombra abajo. */
+  --card: #1d1b18;
+  --card-hi: #292622;
+  --well: #0b0a09;
+  --thumb: #34302b;
+  --raise: inset 0 1px 0 rgba(255, 240, 220, 0.07), 0 2px 4px rgba(0, 0, 0, 0.45), 0 12px 26px -14px rgba(0, 0, 0, 0.9);
+  --raise-sm: inset 0 1px 0 rgba(255, 240, 220, 0.08), 0 2px 3px rgba(0, 0, 0, 0.5), 0 6px 14px -8px rgba(0, 0, 0, 0.8);
+  --inset: inset 0 2px 6px rgba(0, 0, 0, 0.7), inset 0 -1px 0 rgba(255, 240, 220, 0.05);
 }
 
 *,
@@ -105,7 +166,8 @@
 html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
 body {
   margin: 0;
-  background: var(--bg);
+  background-color: var(--bg);
+  background-image: var(--grain);
   color: var(--ink);
   font: 400 var(--step-0)/1.55 var(--f-body);
   -webkit-font-smoothing: antialiased;

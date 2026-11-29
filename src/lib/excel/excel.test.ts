@@ -22,7 +22,7 @@ function rowById(ws: ExcelJS.Worksheet, id: string) {
   for (let r = 2; r <= ws.rowCount; r++) if (ws.getRow(r).getCell(1).value === id) return ws.getRow(r);
   throw new Error('no row ' + id);
 }
-const COL = { categoria: 2, nombre: 4, descripcion: 6, precio: 8, variantes: 9, moneda: 10, etiquetas: 11, publicado: 12, orden: 13, foto: 14 };
+const COL = { categoria: 2, nombre: 4, descripcion: 6, precio: 8, variantes: 9, moneda: 10, etiquetas: 11, color: 12, sucursal: 13, publicado: 14, orden: 15, nombre_en: 16, descripcion_en: 18, foto: 20 };
 
 async function plan(menu: Menu, edit: (wb: ExcelJS.Workbook) => void) {
   const sheets = await readWorkbook(await editExport(menu, edit));
@@ -43,7 +43,7 @@ describe('exportación e importación', () => {
   it('la plantilla en blanco conserva las categorías y no trae productos', async () => {
     const sheets = await readWorkbook(await asFile(await buildWorkbook(seedMenu(), { blank: true })));
     expect(sheets.products!.rows.every((r) => Object.values(r.cells).every((v) => v == null || v === ''))).toBe(true);
-    expect(sheets.categories!.rows.filter((r) => r.cells.id).length).toBe(12);
+    expect(sheets.categories!.rows.filter((r) => r.cells.id).length).toBe(15);
   });
 
   it('detecta un producto modificado por su id, aunque cambie el nombre', async () => {
@@ -66,7 +66,7 @@ describe('exportación e importación', () => {
   it('agrega un producto nuevo', async () => {
     const menu = seedMenu();
     const p = await plan(menu, (wb) => {
-      wb.getWorksheet('Productos')!.addRow(['pizza-chorizo', 'pizzas', '', 'Chorizo', '', 'Chorizo de la casa.', '', '-', 'Chica: 280 | Grande: 470', 'MXN', 'nuevo', 'sí', '']);
+      wb.getWorksheet('Productos')!.addRow(['pizza-chorizo', 'pizzas', '', 'Chorizo', '', 'Chorizo de la casa.', '', '-', 'Chica: 280 | Grande: 470', 'MXN', 'nuevo', '', '', 'sí', '']);
     });
     expect(p.errors).toEqual([]);
     const n = p.products.find((x) => x.status === 'new')!;
@@ -119,7 +119,7 @@ describe('exportación e importación', () => {
     expect(parsed.errors).toEqual([]);
     const cmp = compareMenus(menu, parsed.menu);
     expect(cmp.added.length + cmp.changed.length + cmp.removed.length).toBe(0);
-    expect(parsed.menu.categories).toHaveLength(12);
+    expect(parsed.menu.categories).toHaveLength(15);
   });
 
   it('avisa si falta una hoja', () => {
@@ -131,14 +131,14 @@ describe('exportación e importación', () => {
     const menu = seedMenu();
     const p = await plan(menu, (wb) => {
       const ws = wb.getWorksheet('Productos')!;
-      ws.addRow(['pizza-hawaiana', 'pizzas', '', 'Duplicada', '', '', '', 50, '-', 'MXN', '', 'sí', 1]);
+      ws.addRow(['pizza-hawaiana', 'pizzas', '', 'Duplicada', '', '', '', 50, '-', 'MXN', '', '', '', 'sí', 1]);
       rowById(ws, 'pizza-bbq').getCell(COL.variantes).value = 'Chica 400 | Mediana: abc';
       rowById(ws, 'entrada-caprese').getCell(COL.precio).value = 'doscientos';
       rowById(ws, 'pizza-especial').getCell(COL.categoria).value = 'hamburguesas';
       rowById(ws, 'pizza-colombiana').getCell(COL.publicado).value = 'tal vez';
       rowById(ws, 'pizza-mexicana').getCell(COL.precio).value = 99; // con variantes a la vez
       rowById(ws, 'pizza-pepperoni').getCell(COL.etiquetas).value = 'gratis';
-      ws.addRow(['Pizza Nueva', 'pizzas', '', 'X', '', '', '', 10, '-', 'MXN', '', 'sí', 1]);
+      ws.addRow(['Pizza Nueva', 'pizzas', '', 'X', '', '', '', 10, '-', 'MXN', '', '', '', 'sí', 1]);
     });
     const msgs = p.errors.map((e) => `${e.row}:${e.column}`);
     expect(p.errors.length).toBe(8);
@@ -166,7 +166,7 @@ describe('exportación e importación', () => {
     const menu = seedMenu();
     const p = await plan(menu, (wb) => {
       wb.getWorksheet('Categorias')!.addRow(['calzones', 'Calzones', '', '', 15, 'sí']);
-      wb.getWorksheet('Productos')!.addRow(['calzone-clasico', 'calzones', '', 'Clásico', '', 'Jamón y queso.', '', 210, '-', 'MXN', '', 'sí', 10]);
+      wb.getWorksheet('Productos')!.addRow(['calzone-clasico', 'calzones', '', 'Clásico', '', 'Jamón y queso.', '', 210, '-', 'MXN', '', '', '', 'sí', 10]);
     });
     expect(p.errors).toEqual([]);
     expect(summarize(p)).toMatchObject({ newCategories: 1, newProducts: 1 });
@@ -194,5 +194,101 @@ describe('analizadores', () => {
     const p = planImport(menu, { products: sheet, categories: null });
     expect(p.errors).toEqual([]);
     expect(p.products[0].status).toBe('new');
+  });
+});
+
+describe('dos sucursales y distintivos', () => {
+  it('lee sucursal, color y tipo; filtra cada menú por sucursal', async () => {
+    const { buildSections } = await import('../format');
+    const menu = seedMenu();
+    const p = await plan(menu, (wb) => {
+      const ws = wb.getWorksheet('Productos')!;
+      rowById(ws, 'pizza-hawaiana').getCell(COL.sucursal).value = 'Centro Histórico';
+      rowById(ws, 'pizza-especial').getCell(COL.color).value = 'Verde';
+      rowById(ws, 'pizza-pepperoni').getCell(COL.etiquetas).value = 'bandera, nuevo';
+    });
+    expect(p.errors).toEqual([]);
+    const next = { ...menu, products: menu.products.map((x) => p.products.find((y) => y.item.id === x.id)!.item) };
+    const hawaiana = next.products.find((x) => x.id === 'pizza-hawaiana')!;
+    expect(hawaiana.sucursal).toBe('centro');
+    expect(next.products.find((x) => x.id === 'pizza-especial')!.color).toBe('verde');
+    expect(next.products.find((x) => x.id === 'pizza-pepperoni')!.etiquetas).toEqual(['mexico', 'nuevo']);
+    const ids = (b: 'san-antonio' | 'centro') => buildSections(next, '', b).flatMap((s) => s.products.map((x) => x.id));
+    expect(ids('centro')).toContain('pizza-hawaiana');
+    expect(ids('san-antonio')).not.toContain('pizza-hawaiana');
+  });
+
+  it('rechaza sucursal o color desconocidos', async () => {
+    const p = await plan(seedMenu(), (wb) => {
+      const ws = wb.getWorksheet('Productos')!;
+      rowById(ws, 'pizza-hawaiana').getCell(COL.sucursal).value = 'Tijuana';
+      rowById(ws, 'pizza-especial').getCell(COL.color).value = 'morado';
+    });
+    expect(p.errors.map((e) => e.column).sort()).toEqual(['color', 'sucursal']);
+  });
+
+  it('las secciones promo y temporada se muestran vacías; los tamaños salen de la leyenda', async () => {
+    const { buildSections, priceMatrix } = await import('../format');
+    const menu = seedMenu();
+    const secs = buildSections(menu, '', 'san-antonio');
+    expect(secs[0].category.id).toBe('promos');
+    expect(secs.find((s) => s.category.id === 'temporada')!.products).toHaveLength(0);
+    expect(buildSections(menu, 'pesto', 'san-antonio').some((s) => s.category.tipo)).toBe(false);
+
+    const pizzas = secs.find((s) => s.category.id === 'pizzas')!;
+    // 10" aún sin precios: no se muestra la columna
+    expect(priceMatrix(pizzas.products, pizzas.category.descripcion)!.map((c) => c.inches)).toEqual([12, 14, 16, 18]);
+    // Con un precio de 10", aparece primero y el resto muestra «—»
+    pizzas.products[0].variantes.unshift({ etiqueta: 'Personal', precio: 200 });
+    const cols = priceMatrix(pizzas.products, pizzas.category.descripcion)!;
+    expect(cols.map((c) => c.label)).toEqual(['Personal', 'Chica', 'Mediana', 'Grande', 'Familiar']);
+    expect(cols[1]).toMatchObject({ inches: 12, sub: '8 rebanadas' });
+  });
+});
+
+describe('español / english', () => {
+  it('el inglés viaja en el Excel y se muestra con respaldo en español', async () => {
+    const { localizeMenu } = await import('../i18n');
+    const menu = seedMenu();
+    const blob = await buildWorkbook(menu);
+    const parsed = parseMenu(await readWorkbook(await asFile(blob)));
+    expect(parsed.errors).toEqual([]);
+    expect(compareMenus(menu, parsed.menu).changed).toEqual([]);
+    expect(parsed.menu.glossary).toMatchObject({ chica: 'Small', pinta: 'Pint', tinto: 'Red' });
+
+    const en = localizeMenu(parsed.menu, 'en');
+    const hawaiana = en.products.find((p) => p.id === 'pizza-hawaiana')!;
+    expect(hawaiana.nombre).toBe('Hawaiian');
+    expect(hawaiana.variantes.map((v) => v.etiqueta)).toEqual(['Small', 'Medium', 'Large', 'Family']);
+    // Sin traducción: se queda el español
+    expect(en.products.find((p) => p.id === 'cerveza-chivito-lai')!.nombre).toBe('Chivito Lai');
+    expect(en.categories.find((c) => c.id === 'entradas')!.nombre).toBe('Starters');
+  });
+});
+
+describe('índice en acordeón', () => {
+  it('promos y temporada arriba; luego Comer, Beber y Postres; pizzas con selector de tamaño', async () => {
+    const { buildSections, indexSections, pizzaSizes, isSized, vegetarianOnly } = await import('../format');
+    const menu = seedMenu();
+    const idx = indexSections(buildSections(menu, '', 'centro'));
+    expect(idx.specials.map((s) => s.category.id)).toEqual(['promos', 'temporada']);
+    expect(idx.groups.map((g) => g.id)).toEqual(['comer', 'beber', 'postres']);
+    expect(idx.groups[0].sections[0].category.id).toBe('pizzas');
+    expect(idx.groups[1].sections.map((s) => s.category.id)).toEqual(['bebidas-de-la-barra', 'shots', 'cerveza-artesanal', 'vinos', 'bebidas']);
+    expect(idx.groups[2].sections.map((s) => s.category.id)).toEqual(['postres']);
+
+    const all = menu.products;
+    // Personal todavía sin precios: no se ofrece
+    expect(pizzaSizes(menu, all).map((c) => c.label)).toEqual(['Chica', 'Mediana', 'Grande', 'Familiar']);
+    const bbq = all.find((p) => p.id === 'pizza-bbq')!;
+    bbq.variantes.unshift({ etiqueta: 'Personal', precio: 210 });
+    expect(pizzaSizes(menu, all).map((c) => c.label)[0]).toBe('Personal');
+    expect(isSized(bbq, pizzaSizes(menu, all))).toBe(true);
+    expect(isSized(all.find((p) => p.id === 'cerveza-ochentos')!, pizzaSizes(menu, all))).toBe(false);
+
+    // Vegetariano: solo lo que tiene la etiqueta (el color verde no cuenta)
+    expect(vegetarianOnly(buildSections(menu))).toEqual([]);
+    all.find((p) => p.id === 'pizza-margarita')!.etiquetas.push('vegetariano');
+    expect(vegetarianOnly(buildSections(menu)).flatMap((s) => s.products.map((p) => p.id))).toEqual(['pizza-margarita']);
   });
 });

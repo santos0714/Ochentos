@@ -13,7 +13,10 @@
  * que `parseMenu` usa partiendo de un menú vacío.
  */
 import { CATEGORY_COLUMNS, CLEAR, FOTO_RE, ID_RE, LIMITS, PRODUCT_COLUMNS, type ColumnDef } from './schema';
-import { TAGS, type Category, type Currency, type Menu, type Product, type Tag, type Variant } from '../types';
+import {
+  CATEGORY_GROUPS, CATEGORY_TYPES, NAME_COLORS, SUCURSALES, TAGS,
+  type Category, type CategoryGroup, type CategoryType, type Currency, type Glossary, type Menu, type NameColor, type Product, type Sucursal, type Tag, type Variant,
+} from '../types';
 import { fold } from '../format';
 
 export type Cell = string | number | boolean | null | undefined;
@@ -157,10 +160,45 @@ export function parseTags(c: Cell): Tag[] | string {
   const raw = str(c).split(/[,;]/).map((t) => fold(t).replace(/[¡!]/g, '').trim()).filter(Boolean);
   const out: Tag[] = [];
   for (const t of raw) {
-    if (!(t in TAGS)) return `Etiqueta "${t}" desconocida. Use: ${Object.keys(TAGS).join(', ')}.`;
-    if (!out.includes(t as Tag)) out.push(t as Tag);
+    const tag = (TAG_ALIASES[t] ?? t) as Tag;
+    if (!(tag in TAGS)) return `Etiqueta "${t}" desconocida. Use: ${Object.keys(TAGS).join(', ')}.`;
+    if (!out.includes(tag)) out.push(tag);
   }
   return out;
+}
+
+const TAG_ALIASES: Record<string, Tag> = { bandera: 'mexico', 'bandera de mexico': 'mexico', premiada: 'medalla', premio: 'medalla' };
+
+export function parseSucursal(c: Cell): Sucursal | string {
+  const s = fold(str(c)).replace(/[^a-z]+/g, ' ').trim();
+  if (!s || s === 'ambas' || s === 'todas' || s === 'las dos') return 'ambas';
+  if (s.startsWith('san antonio') || s === 'sa') return 'san-antonio';
+  if (s.startsWith('centro')) return 'centro';
+  return `Sucursal "${str(c)}" no válida. Use: ambas, san-antonio o centro.`;
+}
+
+export function parseNameColor(c: Cell): NameColor | string {
+  const s = fold(str(c));
+  if (!s || s === CLEAR || s === 'cafe' || s === 'normal') return '';
+  if ((NAME_COLORS as readonly string[]).includes(s)) return s as NameColor;
+  return `Color "${str(c)}" no válido. Use verde, rojo o deje vacío.`;
+}
+
+export function parseGroup(c: Cell): CategoryGroup | string {
+  const s = fold(str(c));
+  if (!s || s === 'comida' || s === 'eat' || s === 'food') return 'comer';
+  if (s === 'bebidas' || s === 'drink' || s === 'drinks') return 'beber';
+  if (s === 'postre' || s === 'dessert' || s === 'desserts') return 'postres';
+  if ((CATEGORY_GROUPS as readonly string[]).includes(s)) return s as CategoryGroup;
+  return `Grupo "${str(c)}" no válido. Use comer, beber o postres.`;
+}
+
+export function parseCategoryType(c: Cell): CategoryType | string {
+  const s = fold(str(c)).replace(/s$/, '');
+  if (!s || s === CLEAR || s === 'normal') return '';
+  if (s === 'promocion' || s === 'promocione') return 'promo';
+  if ((CATEGORY_TYPES as readonly string[]).includes(s)) return s as CategoryType;
+  return `Tipo "${str(c)}" no válido. Use promo, temporada o deje vacío.`;
 }
 
 function parseCurrency(c: Cell): Currency | string {
@@ -214,10 +252,11 @@ function cellOf(r: RawRow, cols: Map<string, string>, key: string): Cell | undef
 // ---------------------------------------------------------------------------
 // Plan
 
-const CAT_FIELDS: (keyof Category)[] = ['nombre', 'descripcion', 'nota', 'orden', 'publicado'];
+const CAT_FIELDS: (keyof Category)[] = ['nombre', 'descripcion', 'nota', 'orden', 'publicado', 'tipo', 'grupo', 'sucursal', 'nombre_en', 'descripcion_en', 'nota_en'];
 const PROD_FIELDS: (keyof Product)[] = [
   'categoria', 'subcategoria', 'nombre', 'detalle', 'descripcion', 'opciones',
-  'precio', 'variantes', 'moneda', 'etiquetas', 'publicado', 'orden', 'imagen',
+  'precio', 'variantes', 'moneda', 'etiquetas', 'color', 'sucursal', 'publicado', 'orden', 'imagen',
+  'nombre_en', 'detalle_en', 'descripcion_en', 'opciones_en',
 ];
 
 function show(v: unknown): string {
@@ -271,7 +310,10 @@ export function planImport(
 
         const prev = catsById.get(id);
         const before = errors.length;
-        const next: Category = prev ? { ...prev } : { id, nombre: '', descripcion: '', nota: '', orden: 0, publicado: true };
+        const next: Category = prev ? { ...prev } : {
+          id, nombre: '', descripcion: '', nota: '', orden: 0, publicado: true, tipo: '', grupo: 'comer', sucursal: 'ambas',
+          nombre_en: '', descripcion_en: '', nota_en: '',
+        };
 
         const nombre = cellOf(r, cols, 'nombre');
         if (!isEmpty(nombre)) {
@@ -281,7 +323,7 @@ export function planImport(
           else next.nombre = v;
         } else if (!prev) rowErr('nombre', 'Falta el nombre de la nueva categoría.');
 
-        for (const f of ['descripcion', 'nota'] as const) {
+        for (const f of ['descripcion', 'nota', 'nombre_en', 'descripcion_en', 'nota_en'] as const) {
           const c = cellOf(r, cols, f);
           if (c === undefined || isEmpty(c)) continue;
           const v = str(c);
@@ -299,6 +341,22 @@ export function planImport(
         if (!isEmpty(pub)) {
           const v = parseBool(pub!);
           if (typeof v === 'string') rowErr('publicado', v); else next.publicado = v;
+        }
+
+        const tc = cellOf(r, cols, 'tipo');
+        if (tc !== undefined && !isEmpty(tc)) {
+          const v = parseCategoryType(tc);
+          if (v !== '' && !(CATEGORY_TYPES as readonly string[]).includes(v)) rowErr('tipo', v); else next.tipo = v as CategoryType;
+        }
+        const gc = cellOf(r, cols, 'grupo');
+        if (gc !== undefined && !isEmpty(gc)) {
+          const v = parseGroup(gc);
+          if (!(CATEGORY_GROUPS as readonly string[]).includes(v)) rowErr('grupo', v); else next.grupo = v as CategoryGroup;
+        }
+        const sc = cellOf(r, cols, 'sucursal');
+        if (sc !== undefined && !isEmpty(sc)) {
+          const v = parseSucursal(sc);
+          if (!isSucursal(v)) rowErr('sucursal', v); else next.sucursal = v;
         }
 
         if (errors.length > before) continue;
@@ -342,7 +400,8 @@ export function planImport(
           ? { ...prev, variantes: [...prev.variantes], etiquetas: [...prev.etiquetas] }
           : {
               id, categoria: '', subcategoria: '', nombre: '', detalle: '', descripcion: '', opciones: '',
-              precio: null, variantes: [], moneda: 'MXN', etiquetas: [], publicado: true, orden: 0, imagen: null,
+              precio: null, variantes: [], moneda: 'MXN', etiquetas: [], color: '', sucursal: 'ambas', publicado: true, orden: 0, imagen: null,
+              nombre_en: '', detalle_en: '', descripcion_en: '', opciones_en: '',
             };
 
         // categoría
@@ -363,11 +422,12 @@ export function planImport(
         } else if (!prev) rowErr('nombre', 'Falta el nombre.');
 
         // textos opcionales
-        for (const f of ['subcategoria', 'detalle', 'descripcion', 'opciones'] as const) {
+        for (const f of ['subcategoria', 'detalle', 'descripcion', 'opciones', 'nombre_en', 'detalle_en', 'descripcion_en', 'opciones_en'] as const) {
           const c = cellOf(r, cols, f);
           if (c === undefined || isEmpty(c)) continue;
           const v = str(c);
-          if (v.length > LIMITS[f]) { rowErr(f, `El texto supera ${LIMITS[f]} caracteres.`); continue; }
+          const max = LIMITS[f.replace(/_en$/, '') as keyof typeof LIMITS] as number;
+          if (v.length > max) { rowErr(f, `El texto supera ${max} caracteres.`); continue; }
           next[f] = v === CLEAR ? '' : v;
         }
 
@@ -409,6 +469,17 @@ export function planImport(
             const v = parseTags(tc);
             if (typeof v === 'string') rowErr('etiquetas', v); else next.etiquetas = v;
           }
+        }
+
+        const cc = cellOf(r, cols, 'color');
+        if (cc !== undefined && !isEmpty(cc)) {
+          const v = parseNameColor(cc);
+          if (v !== '' && !(NAME_COLORS as readonly string[]).includes(v)) rowErr('color', v); else next.color = v as NameColor;
+        }
+        const sc = cellOf(r, cols, 'sucursal');
+        if (sc !== undefined && !isEmpty(sc)) {
+          const v = parseSucursal(sc);
+          if (!isSucursal(v)) rowErr('sucursal', v); else next.sucursal = v;
         }
 
         const pub = cellOf(r, cols, 'publicado');
@@ -455,6 +526,10 @@ export function planImport(
   return plan;
 }
 
+function isSucursal(v: string): v is Sucursal {
+  return v === 'ambas' || v in SUCURSALES;
+}
+
 export function suggestId(s: string): string {
   return fold(s).replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, LIMITS.id) || 'producto-nuevo';
 }
@@ -473,14 +548,24 @@ export function productToRow(p: Product): Record<string, string | number> {
     variantes: p.variantes.length ? formatVariants(p.variantes) : CLEAR,
     moneda: p.moneda,
     etiquetas: p.etiquetas.join(', '),
+    color: p.color,
+    sucursal: p.sucursal,
     publicado: p.publicado ? 'sí' : 'no',
     orden: p.orden,
+    nombre_en: p.nombre_en,
+    detalle_en: p.detalle_en,
+    descripcion_en: p.descripcion_en,
+    opciones_en: p.opciones_en,
     foto: p.imagen ?? '',
   };
 }
 
 export function categoryToRow(c: Category): Record<string, string | number> {
-  return { id: c.id, nombre: c.nombre, descripcion: c.descripcion, nota: c.nota, orden: c.orden, publicado: c.publicado ? 'sí' : 'no' };
+  return {
+    id: c.id, nombre: c.nombre, descripcion: c.descripcion, nota: c.nota, orden: c.orden,
+    publicado: c.publicado ? 'sí' : 'no', grupo: c.grupo, tipo: c.tipo, sucursal: c.sucursal,
+    nombre_en: c.nombre_en, descripcion_en: c.descripcion_en, nota_en: c.nota_en,
+  };
 }
 
 // ---------------------------------------------------------------------------
@@ -498,7 +583,22 @@ export interface ParsedMenu {
  * Lee el Excel como el menú completo. Las filas con errores se omiten y se
  * reportan; el resto del menú sigue funcionando.
  */
-export function parseMenu(sheets: { products: RawSheet | null; categories: RawSheet | null }): ParsedMenu {
+/** Hoja «Traducciones»: pares español → inglés. Opcional; filas incompletas se ignoran. */
+export function parseGlossary(sheet: RawSheet | null | undefined): Glossary {
+  const out: Glossary = {};
+  if (!sheet) return out;
+  const esH = sheet.headers.find((h) => normHeader(h) === 'es');
+  const enH = sheet.headers.find((h) => normHeader(h) === 'en');
+  if (!esH || !enH) return out;
+  for (const r of sheet.rows) {
+    const es = str(r.cells[esH]);
+    const en = str(r.cells[enH]);
+    if (es && en) out[fold(es)] = en;
+  }
+  return out;
+}
+
+export function parseMenu(sheets: { products: RawSheet | null; categories: RawSheet | null; glossary?: RawSheet | null }): ParsedMenu {
   const missing = [!sheets.products && 'Productos', !sheets.categories && 'Categorias'].filter(Boolean);
   if (missing.length) {
     return {
@@ -509,7 +609,11 @@ export function parseMenu(sheets: { products: RawSheet | null; categories: RawSh
   }
   const plan = planImport(EMPTY_MENU, sheets);
   return {
-    menu: { categories: plan.categories.map((c) => c.item), products: plan.products.map((p) => p.item) },
+    menu: {
+      categories: plan.categories.map((c) => c.item),
+      products: plan.products.map((p) => p.item),
+      glossary: parseGlossary(sheets.glossary),
+    },
     errors: plan.errors,
     warnings: plan.warnings,
   };

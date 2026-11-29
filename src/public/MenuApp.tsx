@@ -1,13 +1,17 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { loadPublishedMenu, photoUrls } from '../data/source';
-import { buildSections } from '../lib/format';
-import type { Menu, Product } from '../lib/types';
+import { buildSections, indexSections, pizzaSizes, vegetarianOnly, type Section } from '../lib/format';
+import type { CategoryGroup, Menu, Product } from '../lib/types';
 import { Hero, Intro } from './Hero';
 import { StickyBar } from './StickyBar';
 import { CategorySection } from './CategorySection';
 import { ProductDialog } from './ProductDialog';
 import { Footer } from './Footer';
-import { useActiveSection, useReveal } from './motion';
+import { BRANCHES, currentBranch, type Branch } from '../config/branches';
+import { LangProvider, useLang } from './lang';
+import { LangGate } from './LangGate';
+import { preloadMenu } from '../data/source';
+import { localizeMenu } from '../lib/i18n';
 
 type State = { status: 'loading' } | { status: 'error'; message: string } | { status: 'ready'; menu: Menu };
 
@@ -24,10 +28,40 @@ if (PROPUESTA && typeof document !== 'undefined' && !document.querySelector('met
   document.head.appendChild(m);
 }
 
-export function MenuApp({ menu: given }: { menu?: Menu } = {}) {
+export function MenuApp(props: { menu?: Menu; branch?: Branch } = {}) {
+  return <LangProvider><Entry {...props} /></LangProvider>;
+}
+
+/**
+ * Al abrir el menú se elige el idioma (dos botones) y después se muestra el
+ * menú en ese idioma. La vista previa del panel entra directo.
+ */
+function Entry(props: { menu?: Menu; branch?: Branch }) {
+  const { setLang } = useLang();
+  const [picked, setPicked] = useState(!!props.menu);
+  const branch = props.branch ?? currentBranch();
+  useEffect(() => { if (!props.menu) preloadMenu(); }, [props.menu]);
+  if (!picked) {
+    return <LangGate branch={branch} onPick={(l) => { setLang(l); setPicked(true); window.scrollTo(0, 0); }} />;
+  }
+  return <MenuView {...props} />;
+}
+
+function MenuView({ menu: given, branch: givenBranch }: { menu?: Menu; branch?: Branch }) {
+  const { lang, t } = useLang();
+  const branch = givenBranch ?? currentBranch();
+  const other = Object.values(BRANCHES).find((b) => b.id !== branch.id) ?? null;
+  useEffect(() => {
+    if (!given) document.title = `${t.menu} · Ochentos Pizza · ${branch.nombre}`;
+  }, [given, branch, t]);
   const [state, setState] = useState<State>(given ? { status: 'ready', menu: given } : { status: 'loading' });
   const [query, setQuery] = useState('');
+  const [veg, setVeg] = useState(false);
   const [selected, setSelected] = useState<Product | null>(null);
+  /** Una sola sección abierta a la vez; Pizzas abierta al entrar. */
+  const [openId, setOpenId] = useState<string | null>('pizzas');
+  const [sizeIn, setSizeIn] = useState<number | null>(null);
+  const scrollTo = useRef<string | null>(null);
 
   const load = useCallback(() => {
     if (given) { setState({ status: 'ready', menu: given }); return; }
@@ -38,68 +72,136 @@ export function MenuApp({ menu: given }: { menu?: Menu } = {}) {
   }, [given]);
   useEffect(load, [load]);
 
-  const sections = useMemo(
-    () => (state.status === 'ready' ? buildSections(state.menu, query) : []),
-    [state, query],
-  );
-  const allSections = useMemo(() => (state.status === 'ready' ? buildSections(state.menu) : []), [state]);
-  const ids = useMemo(() => sections.map((s) => s.category.id), [sections]);
-  const active = useActiveSection(ids);
-  const mainRef = useRef<HTMLElement>(null);
-  useReveal(mainRef, [sections]);
+  const menu = useMemo(() => (state.status === 'ready' ? localizeMenu(state.menu, lang) : null), [state, lang]);
+  const all = useMemo(() => (menu ? buildSections(menu, '', branch.id) : []), [menu, branch]);
+  const vegAvailable = useMemo(() => all.some((s) => s.products.some((p) => p.etiquetas.includes('vegetariano'))), [all]);
+  const sections = useMemo(() => {
+    if (!menu) return [];
+    const base = buildSections(menu, query, branch.id);
+    return veg && vegAvailable ? vegetarianOnly(base) : base;
+  }, [menu, query, branch, veg, vegAvailable]);
+  const index = useMemo(() => indexSections(sections), [sections]);
+  const sizes = useMemo(() => (menu ? pizzaSizes(menu, all.flatMap((s) => s.products)) : []), [menu, all]);
+  // Tamaño elegido (por pulgadas, igual en español e inglés). Por defecto, Chica (12").
+  const size = sizes.find((c) => c.inches === sizeIn) ?? sizes.find((c) => c.inches === 12) ?? sizes[0] ?? null;
+  const searching = !!query.trim();
+
+  // Si la sección abierta desaparece (filtro), se abre la primera disponible.
+  useEffect(() => {
+    if (!sections.length || searching) return;
+    if (openId && !sections.some((s) => s.category.id === openId)) setOpenId(null);
+  }, [sections, openId, searching]);
+
+  const toggle = (id: string) => {
+    setOpenId((cur) => (cur === id ? null : id));
+    scrollTo.current = id;
+  };
+  // Al cerrar (también con «Cerrar …» al final), la fila queda a la vista bajo la barra.
+  useLayoutEffect(() => {
+    const id = scrollTo.current;
+    if (!id || openId === id) return;
+    scrollTo.current = null;
+    const el = document.getElementById(`cat-${id}`);
+    if (!el) return;
+    const bar = document.querySelector('.bar')?.getBoundingClientRect().height ?? 0;
+    const r = el.getBoundingClientRect();
+    if (r.top < bar || r.top > window.innerHeight * 0.7) window.scrollTo({ top: r.top + window.scrollY - bar - 12, behavior: 'auto' });
+    (document.getElementById(`h-${id}`) as HTMLElement | null)?.focus({ preventScroll: true });
+  }, [openId]);
+  // Al abrir una sección, su encabezado queda arriba (bajo la barra).
+  useLayoutEffect(() => {
+    const id = scrollTo.current;
+    if (!id || openId !== id) return;
+    scrollTo.current = null;
+    const el = document.getElementById(`cat-${id}`);
+    if (!el) return;
+    const bar = document.querySelector('.bar')?.getBoundingClientRect().height ?? 0;
+    const top = el.getBoundingClientRect().top + window.scrollY - bar - 6;
+    if (Math.abs(el.getBoundingClientRect().top - bar) > 4) window.scrollTo({ top, behavior: 'auto' });
+  }, [openId]);
+
+  const groupIds = index.groups.map((g) => g.id);
+  const activeGroup = useActiveGroup(groupIds);
+  const goGroup = (g: CategoryGroup) => {
+    const el = document.getElementById(`grp-${g}`);
+    if (!el) return;
+    const bar = document.querySelector('.bar')?.getBoundingClientRect().height ?? 0;
+    window.dispatchEvent(new CustomEvent('menu:group', { detail: g }));
+    window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - bar - 4, behavior: reducedMotion() ? 'auto' : 'smooth' });
+  };
+  const toIndex = () => {
+    setOpenId(null);
+    requestAnimationFrame(() => {
+      const el = document.getElementById('menu');
+      const bar = document.querySelector('.bar')?.getBoundingClientRect().height ?? 0;
+      if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - bar, behavior: 'auto' });
+      (document.querySelector('.acc__head') as HTMLElement | null)?.focus({ preventScroll: true });
+    });
+  };
 
   const photo = useCallback((p: Product) => (p.imagen ? photoUrls(p.imagen) : null), []);
+  const renderSection = (s: Section, nested = false) => (
+    <CategorySection key={s.category.id} section={s} open={openId === s.category.id} forced={searching || (veg && vegAvailable)}
+      nested={nested} sizes={sizes} size={size} onSize={setSizeIn} onToggle={toggle} photo={photo} onOpen={setSelected} />
+  );
 
   return (
     <>
       {PROPUESTA && (
         <p className="demo-banner" role="note">
-          Propuesta de diseño · aún no es el sitio oficial
+          {t.demo}
         </p>
       )}
-      <Hero />
-      <Intro />
-      <StickyBar
-        categories={allSections.map((s) => s.category)}
-        visible={new Set(ids)}
-        active={active}
-        query={query}
-        onQuery={setQuery}
-      />
-      <main id="menu" ref={mainRef} className="menu" aria-busy={state.status === 'loading'}>
+      <Hero branch={branch} other={given ? null : other} />
+      <StickyBar groups={state.status === 'ready' ? groupIds : ['comer', 'beber', 'postres']} active={activeGroup}
+        onGroup={goGroup} vegAvailable={vegAvailable} veg={veg} onVeg={setVeg} query={query} onQuery={setQuery} />
+      <main id="menu" className="menu" aria-busy={state.status === 'loading'}>
         {state.status === 'loading' && <Skeleton />}
         {state.status === 'error' && (
           <div className="menu-state" role="alert">
-            <p className="menu-state__title">No pudimos cargar el menú</p>
+            <p className="menu-state__title">{t.loadError}</p>
             <p>{state.message}</p>
-            <button className="btn" onClick={load}>Intentar de nuevo</button>
+            <button className="btn" onClick={load}>{t.retry}</button>
           </div>
         )}
         {state.status === 'ready' && sections.length === 0 && (
-          <div className="menu-state" role="status">
-            <p className="menu-state__title">Sin resultados para “{query}”</p>
-            <p>Pruebe con otro platillo o ingrediente, por ejemplo “pesto” o “camarón”.</p>
-            <button className="btn" onClick={() => setQuery('')}>Ver todo el menú</button>
-          </div>
+          searching ? (
+            <div className="menu-state" role="status">
+              <p className="menu-state__title">{t.noResults(query)}</p>
+              <p>{t.noResultsHint}</p>
+              <button className="btn" onClick={() => setQuery('')}>{t.seeAll}</button>
+            </div>
+          ) : (
+            <div className="menu-state" role="status">
+              <p>{t.vegEmpty}</p>
+              <button className="btn" onClick={() => setVeg(false)}>{t.seeAll}</button>
+            </div>
+          )
         )}
-        {sections.map((s) => (
-          <CategorySection key={s.category.id} section={s} photo={photo} onOpen={setSelected} query={query} />
+        {state.status === 'ready' && !searching && sections.length > 0 && <p className="menu-hint">{t.hint}</p>}
+        {index.specials.length > 0 && <div className="specials">{index.specials.map((s) => renderSection(s))}</div>}
+        {index.groups.map((g) => (
+          <div key={g.id} id={`grp-${g.id}`} className={`grp grp--${g.id}`}>
+            <h2 className="grp__title"><span className="section__script">{t.groups[g.id]}</span></h2>
+            {g.sections.map((s) => renderSection(s, g.id === 'beber'))}
+          </div>
         ))}
-        {state.status === 'ready' && query && sections.length > 0 && (
+        {state.status === 'ready' && searching && sections.length > 0 && (
           <p className="menu-state" role="status">
-            {sections.reduce((n, s) => n + s.products.length, 0)} resultado(s) ·{' '}
-            <button className="linklike" onClick={() => setQuery('')}>ver todo el menú</button>
+            {t.results(sections.reduce((n, s) => n + s.products.length, 0))} ·{' '}
+            <button className="linklike" onClick={() => setQuery('')}>{t.seeAll.toLowerCase()}</button>
           </p>
         )}
       </main>
-      <Footer />
-      <BackToTop />
+      <Intro branch={branch} />
+      <Footer branch={branch} others={Object.values(BRANCHES).filter((b) => b.id !== branch.id)} linkOthers={!given} />
+      <ToIndex show={!!openId && !searching} onClick={toIndex} />
       <ProductDialog
-        product={selected}
+        product={selected && menu ? menu.products.find((p) => p.id === selected.id) ?? selected : selected}
         photo={selected ? photo(selected) : null}
         categoryName={
-          selected && state.status === 'ready'
-            ? state.menu.categories.find((c) => c.id === selected.categoria)?.nombre ?? ''
+          selected && menu
+            ? menu.categories.find((c) => c.id === selected.categoria)?.nombre ?? ''
             : ''
         }
         onClose={() => setSelected(null)}
@@ -108,26 +210,69 @@ export function MenuApp({ menu: given }: { menu?: Menu } = {}) {
   );
 }
 
-/** Botón para volver arriba; aparece al recorrer el menú. */
-function BackToTop() {
-  const [show, setShow] = useState(false);
+const reducedMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/** Grupo (Comer, Beber, Postres) que está bajo la barra fija. */
+function useActiveGroup(ids: CategoryGroup[]): CategoryGroup | null {
+  const [active, setActive] = useState<CategoryGroup | null>(null);
+  const key = ids.join('|');
   useEffect(() => {
-    const on = () => setShow(window.scrollY > window.innerHeight * 1.4);
+    if (!ids.length) return;
+    let lockUntil = 0;
+    let raf = 0;
+    const compute = () => {
+      const line = (document.querySelector('.bar')?.getBoundingClientRect().bottom ?? 0) + 24;
+      let current: CategoryGroup | null = null;
+      for (const id of ids) {
+        const el = document.getElementById(`grp-${id}`);
+        if (el && el.getBoundingClientRect().top <= line) current = id;
+      }
+      if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) current = ids[ids.length - 1];
+      setActive(current);
+    };
+    const onScroll = () => { if (Date.now() < lockUntil) return; cancelAnimationFrame(raf); raf = requestAnimationFrame(compute); };
+    const onGo = (e: Event) => { lockUntil = Date.now() + 900; setActive((e as CustomEvent<CategoryGroup>).detail); setTimeout(compute, 950); };
+    compute();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    window.addEventListener('menu:group', onGo);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+      window.removeEventListener('menu:group', onGo);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key]);
+  return active;
+}
+
+/** Botón flotante «↑ Categorías»: vuelve al índice sin hacer scroll de regreso. */
+function ToIndex({ show, onClick }: { show: boolean; onClick(): void }) {
+  const { t } = useLang();
+  const [past, setPast] = useState(false);
+  useEffect(() => {
+    const on = () => {
+      const m = document.getElementById('menu');
+      setPast(!!m && m.getBoundingClientRect().top < -window.innerHeight * 0.6);
+    };
     on();
     window.addEventListener('scroll', on, { passive: true });
     return () => window.removeEventListener('scroll', on);
   }, []);
+  const visible = show && past;
   return (
-    <button className={`to-top${show ? ' is-shown' : ''}`} aria-label="Volver arriba" tabIndex={show ? 0 : -1}
-      onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>
-      <svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13V3m0 0L4 7m4-4 4 4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
+    <button className={`to-index${visible ? ' is-shown' : ''}`} aria-label={t.toIndexLabel} tabIndex={visible ? 0 : -1} onClick={onClick}>
+      <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13V3m0 0L4 7m4-4 4 4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
+      <span>{t.toIndex}</span>
     </button>
   );
 }
 
 function Skeleton() {
+  const { t } = useLang();
   return (
-    <div className="skeleton" aria-label="Cargando menú">
+    <div className="skeleton" aria-label={t.loading}>
       {[0, 1].map((i) => (
         <div key={i} className="skeleton__section">
           <div className="skeleton__ribbon" />
