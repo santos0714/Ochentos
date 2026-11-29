@@ -47,7 +47,7 @@ Rediseñada el 28-nov-2026 (ya no usa la base «Safari Lodge»). Textos, fotos, 
 | Cartelera musical | Muestra la imagen de noviembre 2026 y manda a Instagram. Cambiar la imagen cada mes (o quitarla) | `src/assets/instagram/cartelera-noviembre.jpg` |
 | Eventos | La sección solo muestra la cartelera musical y remite a Instagram. Pedir al restaurante qué eventos hay (fechas, tipo, fotos) | `src/web/App.tsx` (#eventos) |
 | Apoyo a la comunidad | Solo dice lo que viene en la carta (sustentabilidad y responsabilidad social). Pedir qué hacen concretamente (programas, causas, fotos) | `src/web/App.tsx` (#comunidad) |
-| Publicar en la raíz | Hoy la raíz sigue siendo el menú de San Antonio. Cuando se apruebe, `inicio/index.html` pasa a `index.html` | `index.html`, `vite.config.ts` |
+| Dominio propio | Hecho el 29-nov-2026: la página de inicio está en la raíz y publicada como propuesta en https://santos0714.github.io/Ochentos/ (sin indexar en buscadores). Falta conectarla a ochentos.com y quitar el modo propuesta (`noindex`, `robots.txt` del flujo y `VITE_PROPUESTA`) | `.github/workflows/pages.yml`, `index.html` |
 
 ## Correcciones ortográficas aplicadas
 
