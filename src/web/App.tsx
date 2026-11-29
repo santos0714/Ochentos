@@ -295,12 +295,13 @@ export function App() {
                 <div className="branch-body">
                   <h3 className="branch-name">{CH.nombre}</h3>
                   <p className="body">{CH.intro}</p>
+                  {CH.direccion && <p className="branch-address">{CH.direccion}</p>}
                   <div className="row">
                     <a href={menuHref(CH.path)} className="btn btn-ink btn-accent">Ver el menú</a>
                     {CH.maps && <a href={CH.maps} target="_blank" rel="noopener noreferrer" className="btn btn-ink">Cómo llegar</a>}
                     {CH.phoneHref
                       ? <a href={CH.phoneHref} className="btn btn-ink">Llamar {CH.phone}</a>
-                      : <a href={BRAND.instagramCentro} target="_blank" rel="noopener noreferrer" className="btn btn-ink">Escríbenos en Instagram</a>}
+                      : <a href={CH.instagram} target="_blank" rel="noopener noreferrer" className="btn btn-ink">Escríbenos en Instagram</a>}
                   </div>
                 </div>
               </article>

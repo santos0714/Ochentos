@@ -1805,3 +1805,5 @@ img.pz--img { display: block; object-fit: contain; }
 .order__actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
 .order__keep { background: var(--chip-on); color: var(--chip-on-ink); border-color: var(--chip-on); }
 .order__confirm { font-weight: 700; }
+
+.footer__address { margin: 4px 0 0; text-align: center; opacity: .85; }

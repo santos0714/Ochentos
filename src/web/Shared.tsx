@@ -106,6 +106,14 @@ export function SiteFooter() {
             </ul>
           </div>
           <div>
+            <h3>{CH.nombre}</h3>
+            <ul>
+              {CH.direccion && <li>{CH.direccion}</li>}
+              {CH.phoneHref && <li><a href={CH.phoneHref}>Tel. {CH.phone}</a></li>}
+              {CH.maps && <li><a href={CH.maps} target="_blank" rel="noopener noreferrer">Ver en Google Maps</a></li>}
+            </ul>
+          </div>
+          <div>
             <h3>Síguenos</h3>
             <ul>
               <li><a href={BRAND.instagram} target="_blank" rel="noopener noreferrer">Instagram</a></li>

@@ -5,8 +5,8 @@
  *   /san-antonio/        → menú de San Antonio de las Minas
  *   /centro-historico/   → menú de Centro Histórico
  *
- * Datos de contacto: solo se muestran los que están confirmados. Los de Centro
- * Histórico se completan aquí cuando el restaurante los proporcione.
+ * Datos de contacto: solo se muestran los confirmados. Los de Centro Histórico vienen de su
+ * ficha de Google Maps y su Instagram (autorizados por el cliente el 29-nov-2026).
  */
 import { SUCURSALES, type SucursalId } from '../lib/types';
 import { HERO_PHOTO, HERO_PHOTO_CENTRO, type BrandPhoto } from './photos';
@@ -30,6 +30,10 @@ export interface Branch {
   /** Foto de portada del menú. */
   hero: BrandPhoto;
   maps: string | null;
+  /** Dirección escrita (vacía = no se muestra). */
+  direccion: string | null;
+  /** Instagram de la sucursal. */
+  instagram: string;
   phone: string | null;
   phoneHref: string | null;
 }
@@ -50,6 +54,8 @@ export const BRANCHES: Record<SucursalId, Branch> = {
     logo: logoSanAntonio,
     hero: HERO_PHOTO,
     maps: 'https://www.google.com/maps/place/El+Taste+Ochentos/@31.8421601,-116.601723,15z',
+    direccion: null,
+    instagram: 'https://www.instagram.com/ochentospizza',
     phone: '646 163 1798',
     phoneHref: 'tel:+526461631798',
   },
@@ -67,9 +73,12 @@ export const BRANCHES: Record<SucursalId, Branch> = {
     // Logotipo entregado por el restaurante: «Centro Histórico * San Antonio de las Minas · Pizzería Rústica»
     logo: logoCentro,
     hero: HERO_PHOTO_CENTRO,
-    maps: null, // pendiente: ubicación de Centro Histórico
-    phone: null, // pendiente: confirmar teléfono de Centro Histórico
-    phoneHref: null,
+    // Ficha de Google Maps que proporcionó el cliente
+    maps: 'https://www.google.com/maps/place/Ochentos+pizza/@31.8605914,-116.6200233,17z/data=!3m1!4b1!4m6!3m5!1s0x80d893001c402837:0xb7d2e624b07f834b!8m2!3d31.8605914!4d-116.6200233!16s%2Fg%2F11z1w11c8v',
+    direccion: 'Av. Adolfo López Mateos 1107-D, Zona Centro (Casa Antero), Ensenada, B.C.',
+    instagram: 'https://www.instagram.com/ochentospizzacentrohistorico',
+    phone: '646 113 8066',
+    phoneHref: 'tel:+526461138066',
   },
 };
 

@@ -24,7 +24,7 @@ Los dos menús (`/san-antonio/` y `/centro-historico/`) son por ahora iguales y 
 | Dato | Estado | Dónde se cambia |
 |---|---|---|
 | Tamaño Personal 10" | En la leyenda de Pizzas; faltan rebanadas y precios. La columna aparece en cuanto una pizza tenga precio Personal | Excel › variantes de cada pizza (`Personal: 210 \| Chica: 360 …`); rebanadas en Categorias › pizzas › descripcion |
-| Centro Histórico: ubicación y teléfono | No se muestran (no se inventan) | `src/config/branches.ts` |
+| Centro Histórico: ubicación y teléfono | Hecho el 29-nov-2026 con los datos de su ficha de Google (Av. Adolfo López Mateos 1107-D, Zona Centro, Casa Antero · 646 113 8066), autorizados por el cliente | `src/config/branches.ts` |
 | Centro Histórico: foto de portada | Fachada enviada por el cliente (765 px de ancho: en computadora se ve algo suave; una foto más grande mejora) | `src/config/photos.ts` |
 | Promos | Sección vacía con el texto «Pregunta por las promociones vigentes.» | Excel: productos con `categoria = promos` |
 | De temporada | Sección vacía con la nota de temporada de la carta | Excel: productos con `categoria = temporada` |
@@ -43,7 +43,7 @@ Rediseñada el 28-nov-2026 (ya no usa la base «Safari Lodge»). Textos, fotos, 
 | Video para la portada | Hoy la foto de la terraza se acerca al hacer scroll; con un video de la terraza o del horno la portada gana vida | `src/web/App.tsx` (`.hero-media`) |
 | Inglés | La página de inicio solo está en español | — |
 | Horario y «Trabaja con nosotros» | No se muestran: ochentos.com no publica el horario completo, y el formulario de empleo necesita un correo o servicio de formularios | — |
-| Centro Histórico en la página | Sin ubicación ni teléfono: su tarjeta ofrece «Escríbenos en Instagram» | `src/config/branches.ts` |
+| Centro Histórico en la página | Ya muestra dirección, teléfono y «Cómo llegar» | `src/config/branches.ts` |
 | Cartelera musical | Muestra la imagen de noviembre 2026 y manda a Instagram. Cambiar la imagen cada mes (o quitarla) | `src/assets/instagram/cartelera-noviembre.jpg` |
 | Eventos | La sección solo muestra la cartelera musical y remite a Instagram. Pedir al restaurante qué eventos hay (fechas, tipo, fotos) | `src/web/App.tsx` (#eventos) |
 | Apoyo a la comunidad | Solo dice lo que viene en la carta (sustentabilidad y responsabilidad social). Pedir qué hacen concretamente (programas, causas, fotos) | `src/web/App.tsx` (#comunidad) |
@@ -90,5 +90,4 @@ Si alguna era intencional, se revierte en el Excel.
 | El Chivo Gruñón | Logotipo entregado («LOGO QUE YO EDITÉ CON FONDO NEGRO.png») con un óvalo crema detrás. Va en Cerveza artesanal del menú y en la franja «Cerveza artesanal de El Chivo Gruñón» de la página web. Si tienen Instagram o página de la cervecería, se puede enlazar | `src/assets/menu/chivo-grunon.webp`, `CERVEZAS` en `src/web/App.tsx` |
 | Reseñas de Google | Calificación y número de reseñas copiados el 29-nov-2026 (San Antonio 4.7 · 7,598; Centro 4.9 · 538): no se actualizan solos, revisarlos cada tanto. Las reseñas se muestran con nombre e inicial del apellido. Si el restaurante obtiene su enlace directo «Escribir una reseña» (Perfil de Negocio de Google › Pedir reseñas), conviene cambiarlo: hoy el botón abre la pestaña de reseñas en Maps | `GOOGLE` y `RESENAS` en `src/web/App.tsx` |
 | Novedades (carteles) | 5 carteles de sus publicaciones de Instagram de noviembre 2026 (cartelera de San Antonio, «Entre flores y canciones», semana de Centro, tarjetas de regalo, celebraciones). Cambiarlos cada mes; mejor si el restaurante manda los originales | `NOVEDADES` en `src/web/App.tsx`, `src/assets/novedades/` |
-| Centro Histórico: dirección y teléfono | Su ficha de Google y su Instagram ya publican: Av. Adolfo López Mateos 1107-D, Zona Centro (Casa Antero), tel. 646 113 8066. Confirmar con el restaurante para ponerlos en el menú y la página | `src/config/branches.ts` |
 | «Mi orden» en el menú | Lista para enseñar al mesero (no envía ni cobra). Confirmar con el restaurante que los meseros la acepten así; el total es aproximado (no incluye extras ni propina) | `src/public/order.tsx` |

@@ -15,10 +15,11 @@ export function Footer({ branch, others, linkOthers = true }: { branch: Branch; 
           ? <img className="footer__logo" src={logoWhite} width={1161} height={229} alt={BRAND.name} loading="lazy" />
           : <img className="footer__logo footer__logo--wordmark" src={wordmark} width={1161} height={125} alt={BRAND.name} loading="lazy" />}
         <p className="footer__branch">{branch.nombre}</p>
+        {branch.direccion && <p className="footer__address">{branch.direccion}</p>}
         <ul className="footer__links" role="list">
           {branch.maps && <li><a href={branch.maps} target="_blank" rel="noopener">{t.directions}</a></li>}
           {branch.phone && branch.phoneHref && <li><a href={branch.phoneHref}>{branch.phone}</a></li>}
-          <li><a href={BRAND.instagram} target="_blank" rel="noopener">Instagram</a></li>
+          <li><a href={branch.instagram} target="_blank" rel="noopener">Instagram</a></li>
           <li><a href={BRAND.facebook} target="_blank" rel="noopener">Facebook</a></li>
           {/* La página de inicio vive en la raíz del mismo sitio */}
           <li><a href={BASE}>{t.homePage}</a></li>
