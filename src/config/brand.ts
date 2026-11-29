@@ -12,6 +12,8 @@ export const BRAND = {
   // ochentos.com (teléfono, ubicación y presentación de cada sucursal: src/config/branches.ts)
   site: 'https://ochentos.com/',
   instagram: 'https://www.instagram.com/ochentospizza',
+  // Cuenta de Centro Histórico (verificada en Instagram el 29-nov-2026)
+  instagramCentro: 'https://www.instagram.com/ochentospizzacentrohistorico',
   facebook: 'https://www.facebook.com/1514739185483660',
   tiktok: 'https://www.tiktok.com/@ochentos.pizza',
   // WhatsApp (confirmado el 28-nov-2026: mismo número de San Antonio, 646 163 1798).

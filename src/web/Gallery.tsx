@@ -9,13 +9,13 @@ import { lockScroll } from './scenes';
 export interface GalleryPhoto { src: string; alt: string; pos?: string }
 
 export function useGallery() {
-  const [open, setOpen] = useState<{ title: string; photos: GalleryPhoto[] } | null>(null);
-  return { open, show: (title: string, photos: GalleryPhoto[]) => setOpen({ title, photos }), close: () => setOpen(null) };
+  const [open, setOpen] = useState<{ title: string; photos: GalleryPhoto[]; start: number } | null>(null);
+  return { open, show: (title: string, photos: GalleryPhoto[], start = 0) => setOpen({ title, photos, start }), close: () => setOpen(null) };
 }
 
-export function Gallery({ title, photos, onClose }: { title: string; photos: GalleryPhoto[]; onClose(): void }) {
+export function Gallery({ title, photos, start = 0, onClose }: { title: string; photos: GalleryPhoto[]; start?: number; onClose(): void }) {
   const ref = useRef<HTMLDialogElement>(null);
-  const [i, setI] = useState(0);
+  const [i, setI] = useState(start);
   const n = photos.length;
   const go = (d: number) => setI((v) => (v + d + n) % n);
 

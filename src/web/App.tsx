@@ -1,9 +1,9 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { O } from './assets';
 import { start } from './scenes';
 import { Reel } from './Reel';
 import { Gallery, useGallery, type GalleryPhoto } from './Gallery';
-import { SiteFooter, WhatsAppButton, menuHref } from './Shared';
+import { SiteFooter, WhatsAppButton, InstagramButton, menuHref } from './Shared';
 import { BRAND } from '../config/brand';
 import { BRANCHES } from '../config/branches';
 import { HERO_PHOTO, HERO_PHOTO_CENTRO } from '../config/photos';
@@ -20,29 +20,39 @@ const ILU = {
   quesoHojas: ilu['../assets/menu/ilustraciones/queso-hojas.webp'],
 };
 
-/** Apoyo a la comunidad: imágenes y textos tomados de sus publicaciones de Instagram (nov 2026). */
+/** Apoyo a la comunidad: imágenes y textos de sus publicaciones de Instagram (nov 2026). Se ven aquí mismo, en la galería. */
 const com = import.meta.glob('../assets/comunidad/*.jpg', { eager: true, import: 'default' }) as Record<string, string>;
 const COMUNIDAD = [
   {
     src: com['../assets/comunidad/paneles-solares.jpg'], shape: 'tall',
     title: 'Paneles solares', text: '¡El ingrediente secreto de hoy es el sol!',
     alt: 'Instalación de paneles solares en el techo de Ochentos Pizza',
-    href: 'https://www.instagram.com/ochentospizza/p/DdetbdMP0Ir/',
   },
   {
     src: com['../assets/comunidad/ahorro-agua.jpg'], shape: 'wide',
     title: 'Ahorramos 10,000 litros de agua', text: 'Cuidar del planeta es parte de nuestra casa.',
     alt: 'Publicación de Ochentos Pizza: ¿Sabías que? Ahorramos 10,000 litros de agua',
-    href: 'https://www.instagram.com/ochentospizza/reel/DevCcGFxIl3/',
   },
   {
     src: com['../assets/comunidad/actividades-sustentables.jpg'], shape: 'square',
     title: 'Actividades sustentables', text: 'Datos de nuestras actividades sustentables.',
     alt: 'Flores de cempasúchil',
-    href: 'https://www.instagram.com/ochentospizza/reel/DfTOHoQxR3d/',
   },
 ];
 const CH = BRANCHES.centro;
+
+/**
+ * Novedades: carteles de sus publicaciones de Instagram (nov 2026). Cada uno se abre en grande aquí mismo.
+ * Cambiarlos cada mes (o cuando publiquen otros eventos): archivos en src/assets/novedades/.
+ */
+const nov = import.meta.glob('../assets/novedades/*.jpg', { eager: true, import: 'default' }) as Record<string, string>;
+const NOVEDADES: GalleryPhoto[] = [
+  { src: O.cartelera, alt: 'Cartelera musical de Ochentos Pizza San Antonio de las Minas, noviembre 2026' },
+  { src: nov['../assets/novedades/flores-y-canciones.jpg'], alt: 'Entre flores y canciones: música en Casa Antero, Centro Histórico, lunes 2 de noviembre, de 6:00 a 9:00 PM' },
+  { src: nov['../assets/novedades/semana-centro.jpg'], alt: 'Centro Histórico, noviembre y diciembre: Lunes industrial, Martes de gruñonas y Miércoles de copas' },
+  { src: nov['../assets/novedades/tarjetas-regalo.jpg'], alt: '¡Tarjetas de regalo! en Ochentos Pizza' },
+  { src: nov['../assets/novedades/celebraciones.jpg'], alt: '¡Deja de buscar! Tu próxima gran celebración puede ser en Ochentos Pizza' },
+];
 
 /**
  * Reseñas de Google Maps (copiadas tal cual el 29-nov-2026; solo se recortó con «…»).
@@ -69,15 +79,7 @@ const RESENAS: { autor: string; suc: keyof typeof GOOGLE; texto: string }[] = [
 ];
 
 /** Cervezas de El Chivo Gruñón, tal como vienen en la carta (Excel › cerveza-artesanal). */
-const CERVEZAS = [
-  ['Chivito Lai', 'American Light Ale'],
-  ['Peanut Butter', 'Porter'],
-  ['Sin Traducción', 'Belgian Stout'],
-  ['San Antonio', 'Session IPA'],
-  ['Elma', 'Honey Cream Ale'],
-  ['Kölsch 45', 'Kölsch'],
-  ['Ochentos', 'Irish Red'],
-];
+const CERVEZAS = ['Chivito Lai', 'Peanut Butter', 'Sin Traducción', 'San Antonio', 'Elma', 'Kölsch 45', 'Ochentos'];
 
 /**
  * Fotos de cada lugar para la galería de Sucursales. Solo fotos reales de ese lugar;
@@ -91,9 +93,16 @@ const FOTOS_CH: GalleryPhoto[] = [
   { src: O.centro, alt: HERO_PHOTO_CENTRO.alt, pos: HERO_PHOTO_CENTRO.position },
 ];
 
+/** Índice de la página: barra en computadora y botón «Secciones» en celular. */
+const SECCIONES = [
+  ['#top', 'Inicio'], ['#nosotros', 'Nosotros'], ['#platillos', 'Platillos'], ['#cerveza', 'Cerveza'],
+  ['#novedades', 'Novedades'], ['#comunidad', 'Comunidad'], ['#resenas', 'Reseñas'], ['#sucursales', 'Sucursales'],
+] as const;
+
 export function App() {
   useEffect(() => start(), []);
   const gallery = useGallery();
+  const [indice, setIndice] = useState(false);
   // Carrusel de reseñas: botones con palabras (no depende de deslizar)
   const track = useRef<HTMLUListElement>(null);
   const slide = (d: number) => {
@@ -118,43 +127,39 @@ export function App() {
 
       {/* Botón fijo de WhatsApp (abajo a la derecha): abre el chat con un mensaje ya escrito */}
       <WhatsAppButton />
+      {/* Botón fijo de Instagram: elige la cuenta de cada sucursal */}
+      <InstagramButton />
 
       {/* Sin logotipo arriba (pedido del cliente): el nombre va grande en la portada y el logotipo en el pie */}
       <header className="nav">
         <nav className="nav-links" aria-label="Secciones">
-          <a href="#top">Inicio</a>
-          <a href="#nosotros">Nosotros</a>
-          <a href="#platillos">Platillos</a>
-          <a href="#novedades">Novedades</a>
-          <a href="#comunidad">Comunidad</a>
-          <a href="#resenas">Reseñas</a>
-          <a href="#sucursales">Sucursales</a>
+          {SECCIONES.map(([h, t]) => <a key={h} href={h}>{t}</a>)}
         </nav>
-        <a href="#sucursales" className="btn btn-accent btn-sm">Ver el menú</a>
+        {/* Celular: índice para saltar entre secciones (en lugar de «Ver el menú») */}
+        <button type="button" className="btn btn-sm nav-index-btn" aria-expanded={indice} aria-controls="indice"
+          onClick={() => setIndice((v) => !v)}>
+          {indice ? 'Cerrar ✕' : 'Secciones ☰'}
+        </button>
+        {indice && (
+          <nav id="indice" className="nav-index" aria-label="Secciones de la página">
+            {SECCIONES.map(([h, t]) => <a key={h} href={h} onClick={() => setIndice(false)}>{t}</a>)}
+          </nav>
+        )}
       </header>
 
       <main>
         <Reel />
 
-        {/* ── Cerveza artesanal: El Chivo Gruñón, cervecería hermana de Ochentos ── */}
+        {/* ── Cerveza artesanal: El Chivo Gruñón, cervecería hermana de Ochentos (franja corta) ── */}
         <section id="cerveza" className="beer monitos" aria-labelledby="beer-title">
-          <div className="wrap beer-grid">
-            <img className="beer-logo js-rise" src={chivo} width={730} height={897} loading="lazy"
+          <div className="wrap beer-row">
+            <img className="beer-logo" src={chivo} width={730} height={897} loading="lazy"
               alt="El Chivo Gruñón · Terco por calidad · Cerveza artesanal, San Antonio de las Minas" />
             <div>
-              <p className="ribbon"><span>Para beber</span></p>
-              <h2 id="beer-title" className="display js-rise">Cerveza artesanal de El Chivo Gruñón</h2>
-              <p className="lead js-rise">
-                Las cervezas artesanales que servimos son de El Chivo Gruñón, nuestra cervecería hermana de San Antonio de las Minas.
-              </p>
-              <ul className="beer-list js-rise" aria-label="Cervezas de El Chivo Gruñón">
-                {CERVEZAS.map(([n, estilo]) => (
-                  <li key={n}><strong>{n}</strong><span>{estilo}</span></li>
-                ))}
-              </ul>
-              <div className="row js-rise">
-                <a href="#sucursales" className="btn btn-accent">Ver el menú de tu sucursal</a>
-              </div>
+              <p className="kicker">Cerveza artesanal</p>
+              <h2 id="beer-title" className="beer-title">El Chivo Gruñón</h2>
+              <p className="beer-text">Nuestra cervecería hermana: es la cerveza artesanal que servimos.</p>
+              <p className="beer-names">{CERVEZAS.join(' · ')}</p>
             </div>
           </div>
         </section>
@@ -166,27 +171,21 @@ export function App() {
           <img className="deco deco-bl" src={ILU.ramita} alt="" aria-hidden="true" loading="lazy" />
           <div className="wrap">
             <h2 id="events-title" className="ribbon ribbon-lg"><span>Novedades</span></h2>
-            <p className="body js-rise events-intro">
-              Anunciamos nuestros eventos cada mes en Instagram. Síguenos para no perderte ninguno.
-            </p>
-            <div id="musica" className="music-grid">
-              <div className="music-poster">
-                <img src={O.cartelera} width={512} height={640} loading="lazy"
-                  alt="Cartelera musical de Ochentos Pizza, noviembre 2026" />
-              </div>
-              <div className="music-text">
-                <p className="kicker">Buena música</p>
-                <h3 className="subdisplay js-rise">Cartelera musical</h3>
-                <p className="body js-rise">
-                  Cada mes publicamos en Instagram la cartelera musical de Ochentos. Consúltala antes de tu visita.
-                </p>
-                <div className="row js-rise">
-                  <a href={BRAND.instagram} target="_blank" rel="noopener noreferrer" className="btn btn-ink btn-accent">
-                    Ver la cartelera en Instagram
-                  </a>
-                </div>
-              </div>
+            <div id="musica" className="events-head">
+              <p className="kicker">Buena música</p>
+              <h3 className="subdisplay js-rise">Cartelera musical</h3>
+              <p className="body">Toca un cartel para verlo completo.</p>
             </div>
+            {/* Mosaico de carteles: cada uno se abre en grande aquí mismo */}
+            <ul className="posters">
+              {NOVEDADES.map((p, i) => (
+                <li key={p.src}>
+                  <button type="button" onClick={() => gallery.show('Novedades', NOVEDADES, i)} aria-label={`Ver en grande: ${p.alt}`}>
+                    <img src={p.src} alt="" loading="lazy" />
+                  </button>
+                </li>
+              ))}
+            </ul>
           </div>
         </section>
 
@@ -202,25 +201,23 @@ export function App() {
               <p className="lead js-rise">
                 En Ochentos nos enfocamos en la sustentabilidad y la responsabilidad social, en un ambiente rústico y familiar.
               </p>
-              <div className="row js-rise">
-                <a href={BRAND.instagram} target="_blank" rel="noopener noreferrer" className="btn">Conoce más en Instagram</a>
-              </div>
             </div>
           </div>
 
-          {/* Mosaico: cada foto abre su publicación en Instagram (fotos y textos de sus propias publicaciones) */}
+          {/* Mosaico: cada foto se abre en grande aquí mismo (fotos y textos de sus publicaciones) */}
           <div className="wrap">
             <ul className="mosaic">
-              {COMUNIDAD.map((m) => (
+              {COMUNIDAD.map((m, i) => (
                 <li key={m.title} className={`mosaic-tile ${m.shape}`}>
-                  <a href={m.href} target="_blank" rel="noopener noreferrer">
+                  <button type="button" className="mosaic-link" aria-label={`Ver en grande: ${m.title}`}
+                    onClick={() => gallery.show('Apoyo a la comunidad', COMUNIDAD.map((c) => ({ src: c.src, alt: `${c.title}. ${c.text}` })), i)}>
                     <img src={m.src} alt={m.alt} loading="lazy" />
                     <span className="mosaic-cap">
                       <strong>{m.title}</strong>
                       <span>{m.text}</span>
-                      <em>Ver en Instagram</em>
+                      <em>Ver foto</em>
                     </span>
-                  </a>
+                  </button>
                 </li>
               ))}
             </ul>
@@ -268,7 +265,7 @@ export function App() {
           <img className="deco deco-tr deco-sm" src={ILU.quesos} alt="" aria-hidden="true" loading="lazy" />
           <img className="deco deco-bl" src={ILU.quesoHojas} alt="" aria-hidden="true" loading="lazy" />
           <div className="wrap">
-            <p className="ribbon"><span>Visítanos</span></p>
+            <p className="ribbon"><span>Fotos del lugar</span></p>
             <h2 id="branches-title" className="display js-rise">Elige tu sucursal</h2>
             <div className="branch-grid">
               <article className="branch js-card">
@@ -303,7 +300,7 @@ export function App() {
                     {CH.maps && <a href={CH.maps} target="_blank" rel="noopener noreferrer" className="btn btn-ink">Cómo llegar</a>}
                     {CH.phoneHref
                       ? <a href={CH.phoneHref} className="btn btn-ink">Llamar {CH.phone}</a>
-                      : <a href={BRAND.instagram} target="_blank" rel="noopener noreferrer" className="btn btn-ink">Escríbenos en Instagram</a>}
+                      : <a href={BRAND.instagramCentro} target="_blank" rel="noopener noreferrer" className="btn btn-ink">Escríbenos en Instagram</a>}
                   </div>
                 </div>
               </article>
@@ -313,7 +310,7 @@ export function App() {
 
       </main>
 
-      {gallery.open && <Gallery title={gallery.open.title} photos={gallery.open.photos} onClose={gallery.close} />}
+      {gallery.open && <Gallery title={gallery.open.title} photos={gallery.open.photos} start={gallery.open.start} onClose={gallery.close} />}
 
       {/* ── Pie (compartido con las páginas legales) ── */}
       <SiteFooter />

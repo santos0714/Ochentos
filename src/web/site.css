@@ -484,19 +484,16 @@ button.branch-photo:hover .branch-photo-cta, button.branch-photo:focus-visible .
   .intro { display: none; }
 }
 
-/* ── Cerveza artesanal · El Chivo Gruñón (cervecería hermana) ── */
-.beer { position: relative; overflow: hidden; background: var(--petrol); color: var(--white); padding: clamp(90px, 12vw, 150px) 0; }
+/* ── Cerveza artesanal · El Chivo Gruñón: franja corta (logo + una línea + nombres) ── */
+.beer { position: relative; overflow: hidden; background: var(--petrol); color: var(--white); padding: clamp(34px, 5vw, 56px) 0; }
 .beer.monitos { --monitos-color: var(--white); --monitos-alpha: .06; }
 .beer .wrap { position: relative; z-index: 1; }
-.beer-grid { display: grid; gap: clamp(36px, 6vw, 80px); align-items: center; }
-.beer-logo { width: clamp(180px, 30vw, 340px); height: auto; justify-self: center; filter: drop-shadow(0 24px 40px rgba(0, 0, 0, .45)); transform: rotate(-4deg); }
-.beer .display { color: var(--white); max-width: 14ch; font-size: clamp(2.6rem, 5.4vw, 4.6rem); }
-.beer .lead { margin-top: 20px; max-width: 40ch; }
-.beer-list { list-style: none; margin: 30px 0 34px; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 0 28px; }
-.beer-list li { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 12px 0; border-bottom: 1px solid rgba(255, 255, 255, .16); }
-.beer-list strong { font: 400 1.5rem/1 var(--f-display); letter-spacing: .02em; }
-.beer-list span { font-size: .95rem; color: rgba(255, 255, 255, .72); text-align: right; }
-@media (min-width: 900px) { .beer-grid { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); } }
+.beer-row { display: flex; align-items: center; gap: clamp(18px, 4vw, 44px); }
+.beer-logo { flex: none; width: clamp(92px, 14vw, 150px); height: auto; transform: rotate(-4deg); filter: drop-shadow(0 14px 24px rgba(0, 0, 0, .45)); }
+.beer .kicker { color: var(--orange); font-size: clamp(1.3rem, 2.4vw, 1.7rem); }
+.beer-title { margin: 2px 0 0; font: 400 clamp(2rem, 4.4vw, 3.4rem)/.95 var(--f-display); letter-spacing: .01em; color: var(--white); }
+.beer-text { margin: 8px 0 0; color: rgba(255, 255, 255, .86); line-height: 1.45; }
+.beer-names { margin: 8px 0 0; font-size: .9375rem; line-height: 1.5; color: rgba(255, 255, 255, .7); }
 
 /* ── Reseñas de Google: carrusel compacto ── */
 .reviews { background: var(--paper); padding: clamp(48px, 6vw, 72px) 0; overflow: hidden; }
@@ -521,10 +518,67 @@ button.branch-photo:hover .branch-photo-cta, button.branch-photo:focus-visible .
 /* ── Títulos de sección en 3D con sombra suave (pedido del cliente, como «Restaurant Guru») ──
    Capas delgadas semitransparentes que se van aclarando + una sombra difusa: sirve igual
    sobre papel, naranja, olivo o petróleo porque solo oscurece lo que hay detrás. */
-.display, .subdisplay, .reviews-title, .r-cat-word, .branch-name {
+.display, .subdisplay, .reviews-title, .r-cat-word, .branch-name, .beer-title {
   text-shadow:
     1px 1px 0 rgba(0, 0, 0, .2),
     2px 2px 0 rgba(0, 0, 0, .14),
     3px 3px 0 rgba(0, 0, 0, .09),
     4px 7px 14px rgba(0, 0, 0, .2);
 }
+
+/* ── Barra en celular: botón «Secciones» con el índice de la página (en computadora, los enlaces) ── */
+.nav-index-btn { display: inline-flex; }
+@media (min-width: 900px) { .nav-index-btn { display: none; } }
+.nav-index {
+  position: absolute; top: 64px; left: max(12px, env(safe-area-inset-left)); right: max(12px, env(safe-area-inset-right));
+  display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 10px;
+  background: var(--paper); border-radius: 6px; box-shadow: 0 24px 50px -20px rgba(0, 0, 0, .55);
+}
+.nav-index a {
+  display: flex; align-items: center; min-height: 52px; padding: 0 16px; border-radius: 4px;
+  background: var(--white); border: 1px solid rgba(30, 36, 23, .12); color: var(--ink); text-decoration: none;
+  font: 400 .875rem/1 var(--f-nav); letter-spacing: .14em; text-transform: uppercase;
+}
+.nav-index a:active, .nav-index a:hover { background: var(--orange); border-color: var(--orange); color: var(--white); }
+@media (min-width: 900px) { .nav-index { display: none; } }
+
+/* ── Novedades: título de la cartelera y mosaico de carteles (se abren en la galería) ── */
+.events-head { margin-top: clamp(26px, 4vw, 40px); }
+.events-head .body { margin-top: 8px; }
+.posters { list-style: none; margin: clamp(22px, 3vw, 34px) 0 0; padding: 0; display: grid; gap: clamp(8px, 1.2vw, 14px); grid-template-columns: repeat(auto-fill, minmax(min(150px, 44vw), 1fr)); }
+.posters button { display: block; width: 100%; padding: 0; border: 0; background: var(--white); border-radius: 6px; overflow: hidden; cursor: zoom-in; box-shadow: 0 18px 34px -24px rgba(30, 36, 23, .6); }
+.posters img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; transition: transform .8s var(--ease); }
+.posters button:hover img, .posters button:focus-visible img { transform: scale(1.05); }
+.posters button:focus-visible { outline: 3px solid var(--orange); outline-offset: 3px; }
+
+/* ── Comunidad: las fotos se abren aquí mismo ── */
+.mosaic-tile .mosaic-link { position: absolute; inset: 0; display: block; width: 100%; padding: 0; border: 0; background: none; color: var(--white); text-align: left; cursor: zoom-in; }
+.mosaic-tile .mosaic-link:focus-visible { outline: 3px solid var(--orange); outline-offset: -3px; }
+
+/* ── Instagram: círculo fijo encima del de WhatsApp; pregunta qué sucursal ── */
+.ig { position: fixed; z-index: 121; right: calc(max(18px, env(safe-area-inset-right)) + 72px); bottom: max(18px, env(safe-area-inset-bottom)); }
+.ig-btn {
+  width: 60px; height: 60px; border: 0; border-radius: 50%; display: grid; place-items: center; color: #fff; cursor: pointer;
+  background: radial-gradient(circle at 30% 107%, #fdf497 0%, #fdf497 5%, #fd5949 45%, #d6249f 60%, #285aeb 90%);
+  box-shadow: 0 10px 24px -8px rgba(0, 0, 0, .45), 0 2px 6px rgba(0, 0, 0, .2); transition: transform .35s var(--ease);
+}
+.ig-btn:hover { transform: scale(1.08); }
+.ig-btn:focus-visible { outline: 3px solid var(--white); outline-offset: 3px; }
+.ig-menu {
+  position: absolute; right: 0; bottom: 72px; width: min(270px, calc(100vw - 36px)); display: grid; gap: 8px; padding: 14px;
+  background: var(--white); border-radius: 8px; box-shadow: 0 24px 50px -18px rgba(0, 0, 0, .5);
+}
+.ig-menu p { margin: 0 0 2px; font: 400 .8125rem/1 var(--f-nav); letter-spacing: .14em; text-transform: uppercase; color: var(--ink-2); }
+.ig-menu a, .ig-menu button {
+  display: flex; align-items: center; min-height: 48px; padding: 0 14px; border-radius: 4px; font: inherit; font-size: 1rem; text-decoration: none; cursor: pointer;
+}
+.ig-menu a { background: #d6249f; color: #fff; font-weight: 700; }
+.ig-menu a:nth-of-type(2) { background: #6b2fd0; }
+.ig-menu button { justify-content: center; border: 1px solid rgba(30, 36, 23, .25); background: none; color: var(--ink); }
+@media (min-width: 900px) { .ig { right: 104px; bottom: 28px; } .ig-btn { width: 64px; height: 64px; } }
+/* La barra fuerza el color del texto: al pasar el cursor (o tras tocar en celular) el relleno es blanco,
+   así que el texto pasa a oscuro; abierto, el botón queda naranja. */
+.nav .btn-sm:hover, .nav .btn-sm:focus-visible { color: var(--ink); }
+.nav-index-btn[aria-expanded='true'] { --fill: var(--orange); border-color: var(--orange); color: var(--white); }
+.nav-index-btn[aria-expanded='true']::before { transform: scaleX(1); }
+.nav .nav-index-btn[aria-expanded='true']:hover { color: var(--white); }

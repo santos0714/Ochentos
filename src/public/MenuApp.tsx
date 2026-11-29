@@ -12,6 +12,8 @@ import { LangProvider, useLang } from './lang';
 import { LangGate } from './LangGate';
 import { preloadMenu } from '../data/source';
 import { localizeMenu } from '../lib/i18n';
+import { OrderProvider } from './order';
+import { OrderButton } from './OrderSheet';
 
 type State = { status: 'loading' } | { status: 'error'; message: string } | { status: 'ready'; menu: Menu };
 
@@ -44,7 +46,7 @@ function Entry(props: { menu?: Menu; branch?: Branch }) {
   if (!picked) {
     return <LangGate branch={branch} onPick={(l) => { setLang(l); setPicked(true); window.scrollTo(0, 0); }} />;
   }
-  return <MenuView {...props} />;
+  return <OrderProvider branchId={branch.id}><MenuView {...props} /></OrderProvider>;
 }
 
 function MenuView({ menu: given, branch: givenBranch }: { menu?: Menu; branch?: Branch }) {
@@ -204,8 +206,11 @@ function MenuView({ menu: given, branch: givenBranch }: { menu?: Menu; branch?: 
             ? menu.categories.find((c) => c.id === selected.categoria)?.nombre ?? ''
             : ''
         }
+        original={selected && state.status === 'ready' ? state.menu.products.find((p) => p.id === selected.id) ?? null : null}
         onClose={() => setSelected(null)}
       />
+      {/* «Mi orden»: lista para enseñarle al mesero (no se envía ni se paga) */}
+      <OrderButton />
     </>
   );
 }

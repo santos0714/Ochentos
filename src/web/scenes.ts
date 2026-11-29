@@ -323,8 +323,9 @@ function initSections(reduced: boolean) {
     y: 60, opacity: 0, rotation: (i: number) => [-3, 2, -2][i % 3], duration: 1.1, stagger: 0.12, ease: 'Out',
     scrollTrigger: { trigger: '.mosaic', start: 'top 85%', once: true },
   });
-  gsap.fromTo('.music-poster', { rotation: -12, y: 80 }, {
-    rotation: -3, y: 0, ease: 'none',
-    scrollTrigger: { trigger: '#musica', start: 'top bottom', end: 'center center', scrub: true },
+  // Novedades: los carteles llegan uno tras otro
+  gsap.from('.posters li', {
+    y: 50, opacity: 0, duration: 0.9, stagger: 0.08, ease: 'Out',
+    scrollTrigger: { trigger: '.posters', start: 'top 88%', once: true },
   });
 }
