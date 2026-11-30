@@ -41,7 +41,7 @@ export function Name({ p }: { p: Product }) {
 }
 
 /** Selector «Ver precios en: Personal / Chica / Mediana…». Queda fijo mientras se recorre la sección. */
-export function SizePicker({ sizes, value, onChange }: { sizes: MatrixColumn[]; value: number | null; onChange(inches: number): void }) {
+export function SizePicker({ sizes, value, onChange, icons = true }: { sizes: MatrixColumn[]; value: number | null; onChange(inches: number): void; icons?: boolean }) {
   const { t } = useLang();
   return (
     <div className="sizepick" role="radiogroup" aria-label={t.pricesIn}>
@@ -50,9 +50,9 @@ export function SizePicker({ sizes, value, onChange }: { sizes: MatrixColumn[]; 
         {sizes.map((c) => (
           <button key={c.label} type="button" role="radio" aria-checked={value === c.inches}
             className="sizepick__opt" onClick={() => c.inches != null && onChange(c.inches)}>
-            {c.inches != null && <PizzaSize inches={c.inches} scale={0.62} />}
+            {icons && c.inches != null && <PizzaSize inches={c.inches} scale={0.62} />}
             <span className="sizepick__name">{c.label}</span>
-            {c.inches != null && <span className="sizepick__in">{c.inches}"</span>}
+            {icons && c.inches != null && <span className="sizepick__in">{c.inches}"</span>}
           </button>
         ))}
       </div>
@@ -61,18 +61,19 @@ export function SizePicker({ sizes, value, onChange }: { sizes: MatrixColumn[]; 
 }
 
 /** Fila compacta: nombre y precio en la misma línea; ingredientes en una línea chica debajo. */
-function Row({ p, photo, size, sized, hint, onOpen }: {
-  p: Product; photo: PhotoUrls | null; size: MatrixColumn | null; sized: boolean; hint?: boolean; onOpen(p: Product): void;
+function Row({ p, photo, size, sized, pizza, hint, onOpen }: {
+  p: Product; photo: PhotoUrls | null; size: MatrixColumn | null; sized: boolean; pizza: boolean; hint?: boolean; onOpen(p: Product): void;
 }) {
   const { t } = useLang();
   const medal = p.etiquetas.includes('medalla');
   const opts = splitOptions(p.opciones).map((o) => o.split(':')[0]).join(' · ');
   const sub = [p.detalle, p.descripcion || opts].filter(Boolean).join(' · ');
+  const orderable = p.precio != null || p.variantes.length > 0;
   let price: JSX.Element;
   if (sized && size) {
     const v = cellPrice(p, size);
     price = v != null
-      ? <span className="price"><span className="sr-only">{size.label}{size.inches ? ` ${size.inches} ${t.inches}` : ''} </span>{money(v, p.moneda)}</span>
+      ? <span className="price"><span className="sr-only">{size.label}{pizza && size.inches ? ` ${size.inches} ${t.inches}` : ''} </span>{money(v, p.moneda)}</span>
       : <span className="price price--na"><span className="sr-only">{size.label}: {t.unavailable}</span><span aria-hidden="true">—</span></span>;
   } else if (p.precio != null) {
     price = <span className="price">{money(p.precio, p.moneda)}</span>;
@@ -97,7 +98,13 @@ function Row({ p, photo, size, sized, hint, onOpen }: {
             <Tags tags={p.etiquetas} />
             <span className="row__price">{price}</span>
           </span>
-          {sub && <span className="row__sub">{sub}</span>}
+          {(sub || orderable) && (
+            <span className="row__foot">
+              <span className="row__sub">{sub}</span>
+              {/* Señal visible de que se puede agregar a «Mi orden» (abre el detalle para elegir tamaño). */}
+              {orderable && <span className="row__add" aria-hidden="true">+ {t.add}</span>}
+            </span>
+          )}
         </span>
         {photo && (
           <span className="row__photo">
@@ -162,7 +169,7 @@ export function CategorySection({ section, open, forced, nested, sizes, size, on
   const list = (items: Product[]) => (
     <ul className="rows" role="list">
       {items.map((p) => (
-        <Row key={p.id} p={p} photo={photo(p)} size={size} sized={isSized(p, sizes)} hint={p.id === firstPhoto} onOpen={onOpen} />
+        <Row key={p.id} p={p} photo={photo(p)} size={size} sized={isSized(p, sizes)} pizza={id === 'pizzas'} hint={p.id === firstPhoto} onOpen={onOpen} />
       ))}
     </ul>
   );
@@ -190,7 +197,7 @@ export function CategorySection({ section, open, forced, nested, sizes, size, on
             {/* Cerveza artesanal: es de El Chivo Gruñón, cervecería hermana de Ochentos */}
             {id === 'cerveza-artesanal' && <img className="acc__partner acc__partner--chivo" src={chivo} alt="El Chivo Gruñón · Terco por calidad · Cerveza artesanal, San Antonio de las Minas" loading="lazy" />}
             {!empty && category.descripcion && !legend && <p className="acc__desc">{category.descripcion}</p>}
-            {hasSized && sizes.length > 1 && <SizePicker sizes={sizes} value={size?.inches ?? null} onChange={onSize} />}
+            {hasSized && sizes.length > 1 && <SizePicker sizes={sizes} value={size?.inches ?? null} onChange={onSize} icons={id === 'pizzas'} />}
             {subAccordions
               ? groups.map((g) => <SubAccordion key={g.name} id={`${id}-${g.name}`} name={g.name} count={g.items.length} forced={forced}>{list(g.items)}</SubAccordion>)
               : groups.map((g, i) => (

@@ -1156,6 +1156,15 @@ html { scroll-padding-top: calc(var(--bar-h, 106px) + 6px); }
 .row__vpi { white-space: nowrap; }
 .row__vpl { font: 700 0.62rem / 1 var(--f-body); letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-2); }
 .row__vpi .price { font-size: 0.95rem; }
+.row__foot { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.row__foot .row__sub { flex: 1; min-width: 0; }
+/* «+ Agregar» en cada fila: señal visible de «Mi orden» (abre el detalle). */
+.row__add {
+  margin-left: auto; flex: none; padding: 4px 10px; border-radius: 999px;
+  border: 1.5px solid var(--red); color: var(--red); background: transparent;
+  font: 700 .82rem/1 var(--f-body); white-space: nowrap;
+}
+@media (hover: hover) { .row__btn:hover .row__add { background: var(--red); color: #fff; } }
 .row__sub {
   font-size: 0.86rem;
   line-height: 1.35;
@@ -1746,7 +1755,16 @@ img.pz--img { display: block; object-fit: contain; }
 
 /* ============================================================ «Mi orden» (para enseñar al mesero) */
 /* En el detalle del platillo */
-.add { display: grid; gap: 10px; margin-top: 6px; padding-top: 14px; border-top: 2px solid var(--rule); }
+/* Siempre a la vista: queda fija al pie del detalle aunque haya foto o descripción larga. */
+.add {
+  position: sticky; bottom: 0; z-index: 1; display: grid; gap: 10px;
+  margin: 6px -24px -28px; padding: 14px 24px 18px;
+  background: var(--surface); border-top: 2px solid var(--red);
+  box-shadow: 0 -10px 18px -12px rgba(0, 0, 0, .35);
+}
+.add__title { margin: 0; font: 400 1.5rem/1 var(--f-name); letter-spacing: .03em; color: var(--red); }
+.add__btns--grid { grid-template-columns: 1fr 1fr; }
+.add__btns--grid .add__btn { flex-direction: column; justify-content: center; align-items: flex-start; gap: 2px; min-height: 60px; padding: 8px 14px; }
 .add__label { margin: 0; font: 700 .8rem/1.2 var(--f-body); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-2); }
 .add__choose { display: flex; flex-wrap: wrap; gap: 8px; }
 .add__choose .add__label { flex-basis: 100%; }

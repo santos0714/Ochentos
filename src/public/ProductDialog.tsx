@@ -137,6 +137,7 @@ function AddToOrder({ p, es }: { p: Product; es: Product }) {
   const blocked = choose && opt == null;
   return (
     <section className="add" aria-label={t.addToOrder}>
+      <p className="add__title">{t.addToOrder}</p>
       {choose && (
         <div className="add__choose" role="radiogroup" aria-label={t.chooseOption}>
           <p className="add__label">{t.chooseOption}</p>
@@ -146,10 +147,10 @@ function AddToOrder({ p, es }: { p: Product; es: Product }) {
         </div>
       )}
       {p.variantes.length > 0 && p.precio == null ? (
-        <div className="add__btns">
+        <div className={`add__btns${p.variantes.length >= 3 ? ' add__btns--grid' : ''}`}>
           {p.variantes.map((v, i) => (
             <button key={v.etiqueta} type="button" className="add__btn" disabled={blocked} onClick={() => add(i)}>
-              <span>+ {t.add} {v.etiqueta}</span><span>{money(v.precio, p.moneda)}</span>
+              <span>+ {p.variantes.length >= 3 ? v.etiqueta : `${t.add} ${v.etiqueta}`}</span><span>{money(v.precio, p.moneda)}</span>
             </button>
           ))}
         </div>
