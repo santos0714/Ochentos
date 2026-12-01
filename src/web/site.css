@@ -832,3 +832,10 @@ main:has(.folder) + .footer.tear::after {
 /* ── Portada: fotos del lugar que cambian cada 3 s con un fundido (HeroSlides en Reel.tsx) ── */
 .sq-terraza .hero-slide { opacity: 0; transition: opacity 1.2s ease; }
 .sq-terraza .hero-slide.is-on { opacity: 1; }
+
+/* ── Celular (30-nov-2026, «se traba»): sin vaivén continuo en las fotos ni vidrio borroso en las
+   pestañas; en teléfonos cada animación infinita repinta fotos grandes mientras se hace scroll. ── */
+@media (hover: none) and (pointer: coarse) {
+  .r-card, .sq .sq-in, .folder .posters li, .folder .mosaic-tile, .folder .beer-logo, .folder .branch { animation: none; }
+  .folder-tab { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(196, 160, 116, .3); }
+}

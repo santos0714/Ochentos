@@ -122,7 +122,8 @@ function HeroSlides() {
       {PORTADA.map((p, i) => (
         // solo se cargan la foto que se ve y la que sigue (menos datos en el celular)
         <img key={p.src} className={`hero-slide${i === cur ? ' is-on' : ''}`} src={i === cur || i === next ? p.src : undefined}
-          alt={i === cur ? p.alt : ''} aria-hidden={i !== cur} draggable={false} />
+          alt={i === cur ? p.alt : ''} aria-hidden={i !== cur} draggable={false} decoding="async"
+          {...(i === cur ? { fetchpriority: 'high' } : {})} />
       ))}
     </>
   );
@@ -181,7 +182,25 @@ function CatWord({ word, i }: { word: string; i: number }) {
   );
 }
 
+/**
+ * Las fotos de la escena (carruseles y cuadros de Nosotros) no se piden hasta que cargó la portada
+ * (logotipo y primera foto) o hasta el primer scroll: en celular, pedir ~25 fotos a la vez retrasaba
+ * el logotipo varios segundos y hacía que la página se trabara (30-nov-2026).
+ */
+function useSceneReady() {
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    const go = () => setReady(true);
+    const later = () => window.setTimeout(go, 250);
+    if (document.readyState === 'complete') later(); else addEventListener('load', later, { once: true });
+    addEventListener('scroll', go, { once: true, passive: true });
+    return () => { removeEventListener('load', later); removeEventListener('scroll', go); };
+  }, []);
+  return ready;
+}
+
 export function Reel({ onMenu }: { onMenu(): void }) {
+  const ready = useSceneReady();
   return (
     <section className="reel" id="top" aria-label="Ochentos Pizza">
       <div className="reel-stage">
@@ -201,7 +220,7 @@ export function Reel({ onMenu }: { onMenu(): void }) {
               {c.photos.map((p, j) => (
                 <figure key={p.src} className="r-card"
                   style={{ '--tilt': `${TILT[j % TILT.length]}deg`, '--drop': `${DROP[j % DROP.length]}%` } as CSSProperties}>
-                  <img src={p.src} alt={p.alt} loading="lazy" draggable={false} style={p.pos ? { objectPosition: p.pos } : undefined} />
+                  <img src={ready ? p.src : undefined} alt={p.alt} decoding="async" draggable={false} style={p.pos ? { objectPosition: p.pos } : undefined} />
                   {p.name && <figcaption className="r-card-name">{p.name}</figcaption>}
                 </figure>
               ))}
@@ -219,7 +238,7 @@ export function Reel({ onMenu }: { onMenu(): void }) {
           <figure key={s.id} className={`sq sq-${s.id}`} data-d={s.d.join(',')} data-m={s.m.join(',')} data-depth={s.depth}>
             <div className="sq-in">
               {s.id === 'terraza' ? <HeroSlides /> : (
-                <img src={s.src} srcSet={s.srcSet} sizes={s.id === 'mesa' ? '100vw' : '40vw'}
+                <img src={ready ? s.src : undefined} srcSet={ready ? s.srcSet : undefined} sizes={s.id === 'mesa' ? '100vw' : '40vw'} decoding="async"
                   alt={s.alt} style={s.pos ? { objectPosition: s.pos } : undefined} draggable={false} />
               )}
             </div>
@@ -231,7 +250,7 @@ export function Reel({ onMenu }: { onMenu(): void }) {
         {/* 1 · Portada: solo la foto y el logotipo en blanco (sin botones: pedido del cliente) */}
         <div className="r-hero">
           <h1 className="r-hero-title">
-            <img className="r-logo" src={O.logoAmbas} alt={`${BRAND.name}, pizzería rústica en Centro Histórico y San Antonio de las Minas`}
+            <img className="r-logo" {...{ fetchpriority: 'high' }} src={O.logoAmbas} alt={`${BRAND.name}, pizzería rústica en Centro Histórico y San Antonio de las Minas`}
               width={1600} height={378} draggable={false} />
           </h1>
           <p className="r-cue" aria-hidden="true"><span>Desliza</span><i /></p>
