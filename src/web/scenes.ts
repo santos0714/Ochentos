@@ -30,6 +30,10 @@ const NAV_H = 72;
 /** Largo de la escena en pantallas; se calcula según cuántas fotos tiene cada categoría. */
 let TOTAL = 7.8;
 const CAT_START = 4.8;
+/** Fondo de Nosotros (30-nov-2026, elegido por el cliente): verde más oscuro (el del pie, --ink) con monitos crema. */
+const NOS = { bg: '#1e2417', mon: '#f7f1e8', alpha: 0.07, tone: 'olive' };
+/** Tinta y opacidad de los monitos en cada categoría: Pizzas (cartón), Pastas (crema), Ensaladas (olivo), Postres (crema). */
+const CAT_MONITOS: [string, number][] = [['#2c3622', 0.42], ['#2c3622', 0.22], ['#f7f1e8', 0.07], ['#2c3622', 0.42]];
 /** Fondo de la escena y de cada categoría (naranja del logotipo, papel, olivo). */
 /** Lee un color de la paleta (CSS), para que la escena siga la paleta elegida. */
 const token = (name: string) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
@@ -46,6 +50,13 @@ let reelST: ScrollTrigger | null = null;
 /** Pausa el scroll suave mientras hay una ventana encima (galería). */
 export function lockScroll(lock: boolean) {
   if (lock) lenis?.stop(); else lenis?.start();
+}
+
+/** Lleva la página (con el mismo suavizado) a un elemento, dejando libre la barra de arriba. */
+export function scrollToEl(el: Element) {
+  const top = el.getBoundingClientRect().top + scrollY - NAV_H + 1;
+  if (lenis) lenis.scrollTo(top, { duration: 1.1 });
+  else scrollTo({ top });
 }
 
 export function start() {
@@ -65,7 +76,7 @@ export function start() {
   });
 
   if (!reduced) {
-    lenis = new Lenis({ duration: 1.15, smoothWheel: true, easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)), autoRaf: false });
+    lenis = new Lenis({ duration: 1.15, smoothWheel: true, gestureOrientation: 'both', easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)), autoRaf: false });
     lenis.on('scroll', ScrollTrigger.update);
     gsap.ticker.add((t) => lenis!.raf(t * 1000));
     gsap.ticker.lagSmoothing(0);
@@ -114,7 +125,7 @@ function initIntro(reduced: boolean) {
   if (!intro) return;
   if (reduced) { intro.remove(); return; }
   lenis?.stop();
-  const heroImg = q('.sq-terraza img');
+  const heroImg = qa('.sq-terraza img');
   gsap.timeline({ defaults: { ease: 'Out' }, onComplete: () => { intro?.remove(); lenis?.start(); } })
     .from('.intro-logo', { opacity: 0, scale: 0.88, duration: 0.6 }, 0.05)
     .to('.intro-logo', { opacity: 0, scale: 1.06, duration: 0.35, ease: 'power2.in' }, 0.85)
@@ -131,7 +142,7 @@ type Slot = [number, number, number, number];
 
 function initReel(desktop: boolean, reduced: boolean) {
   /** Fondo de cada categoría: naranja del logotipo, papel y olivo (de ahí en adelante la página es olivo). */
-  const catBg = [token('--orange'), token('--paper'), token('--olive'), token('--paper')];
+  const catBg = [token('--carton'), token('--paper'), token('--olive'), token('--carton')];
   const stage = q('.reel-stage');
   const squares = qa('.sq', stage);
   const hero = q('.sq-terraza', stage);
@@ -140,17 +151,18 @@ function initReel(desktop: boolean, reduced: boolean) {
   const words = qa('.r-cat-word', stage);
   const decks = qa('.r-deck', stage);
   // tramo de scroll de cada categoría: una foto 0.9 pantallas; un carrusel, según sus fotos
-  const wins = decks.map((d) => { const n = d.querySelectorAll('.r-card').length; return n > 1 ? 0.5 + 0.24 * n : 0.9; });
+  const wins = decks.map((d) => { const n = d.querySelectorAll('.r-card').length; return n > 1 ? 0.4 + 0.4 * n : 0.9; });
   const starts = wins.map((_, i) => CAT_START + wins.slice(0, i).reduce((s, w) => s + w, 0));
   TOTAL = starts[starts.length - 1] + wins[wins.length - 1] + 0.2;
 
   const W = () => stage.clientWidth;
   const H = () => stage.clientHeight;
   const slot = (el: HTMLElement) => (el.dataset[desktop ? 'd' : 'm'] ?? '50,50,.3,0').split(',').map(Number) as Slot;
-  const side = (el: HTMLElement) => () => slot(el)[2] * Math.min(W(), H());
+  // en celular la base es el ancho, pero sin pasar de media altura (tabletas casi cuadradas: fotos más chicas, no tapan el texto)
+  const side = (el: HTMLElement) => () => slot(el)[2] * (desktop ? Math.min(W(), H()) : Math.min(W(), H() * 0.6));
   const cover = () => Math.max(W(), H()) * 1.04;
   // ancho de cada foto del carrusel (4:5); --cat es su alto (la palabra va justo encima)
-  const cardW = () => (desktop ? Math.min(0.32 * Math.min(W(), H()), 300) : Math.min(0.56 * W(), 0.3 * H()));
+  const cardW = () => (desktop ? Math.min(0.32 * Math.min(W(), H()), 300) : Math.min(0.56 * W(), 0.27 * H()));
   const gap = () => cardW() * 0.14;
   const setCat = () => {
     stage.style.setProperty('--cw', `${cardW()}px`);
@@ -164,15 +176,33 @@ function initReel(desktop: boolean, reduced: boolean) {
   // x/y en 0: GSAP no debe heredar el translate(-50%) del CSS como píxeles
   gsap.set(squares, { x: 0, y: 0, xPercent: -50, yPercent: -50 });
   gsap.set(hero, { left: '50%', top: '50%', width: cover, rotation: 0 });
+  // fotos «pegadas»: marco blanco y cinta; la portada y la foto de las pizzas empiezan sin ellos
+  const frame = () => `${Math.round(Math.max(5, Math.min(10, 0.012 * Math.min(W(), H()))))}px`;
+  gsap.set(squares, { '--frame': frame });
+  // --show: qué tanto se ve el marco y la cinta (0 a pantalla completa, 1 como foto pegada);
+  // se calcula con el avance de la escena en showFrames()
+  const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
+  const showFrames = () => {
+    const t = tl.time();
+    hero.style.setProperty('--show', String(clamp01((t - 0.4) / 0.5)));
+    mesa.style.setProperty('--show', String(t < 4.45 ? clamp01(1 - (t - 2.75) / 0.4) : clamp01((t - 4.45) / 0.4)));
+  };
+  hero.style.setProperty('--show', '0');
   gsap.set(q('.sq-in', hero), { borderRadius: 0 });
   for (const el of [...others, mesa]) {
     const [, y, , r] = slot(el);
     gsap.set(el, { left: outX(el), top: `${y}%`, width: side(el), rotation: r * 3 });
   }
   gsap.set(decks, { autoAlpha: 0 });
-  gsap.set(qa('.r-partner, .r-cat-ilu', stage), { autoAlpha: 0 });
+  gsap.set(qa('.r-partner', stage), { autoAlpha: 0 });
   gsap.set(words, { opacity: 0, xPercent: -50, yPercent: -100 });
   gsap.set(['.r-about', '.r-award', '.r-menu'], { autoAlpha: 0 });
+  // Fondo de Nosotros: verde oscuro liso, sin cartón, para que el texto se lea limpio; los monitos siguen.
+  // El cartón regresa con Pizzas (los tweens de cada categoría parten de este estado).
+  const nos = NOS;
+  gsap.set('.r-carton', { autoAlpha: 0 });
+  gsap.set(stage, { backgroundColor: nos.bg });
+  gsap.set('.r-monitos', { backgroundColor: nos.mon, opacity: nos.alpha });
 
   const tl = gsap.timeline({
     defaults: { ease: 'none' },
@@ -195,10 +225,13 @@ function initReel(desktop: boolean, reduced: boolean) {
   // …y la barra pasa de petróleo a olivo cuando el fondo de la escena ya es olivo (Ensaladas) y de ahí en adelante
   const nav = q('.nav');
   /** Color de la barra según lo que hay detrás: escena (petróleo), cada categoría, y olivo después de la escena. */
-  const TONES = ['orange', 'paper', 'olive', 'paper'];
+  const TONES = ['carton', 'paper', 'olive', 'carton'];
   const setTone = () => {
-    let tone = 'petrol';
-    if (reelST && scrollY > reelST.end - 2) tone = 'olive';
+    let tone: string = nos.tone;
+    if (reelST && scrollY > reelST.end - 2) {
+      // después de la escena: el tono de la sección que queda detrás de la barra
+      for (const sec of qa('section[data-tone], footer[data-tone]')) if (sec.getBoundingClientRect().top <= NAV_H) tone = sec.dataset.tone!;
+    }
     else starts.forEach((s, i) => { if (tl.time() >= s - 0.05) tone = TONES[i] ?? 'olive'; });
     if (nav.dataset.tone !== tone) nav.dataset.tone = tone;
   };
@@ -206,13 +239,15 @@ function initReel(desktop: boolean, reduced: boolean) {
   tl.eventCallback('onUpdate', () => {
     gsap.set(fill, { scaleY: tl.progress() });
     setTone();
+    updateSwipe();
+    showFrames();
   });
 
   // 1 · La terraza se encoge a su lugar; se van las palabras de la portada
   const [hx, hy, , hr] = slot(hero);
   tl.to(hero, { left: `${hx}%`, top: `${hy}%`, width: side(hero), rotation: hr, duration: 1, ease: 'power2.inOut' }, 0)
-    .to(q('.sq-in', hero), { borderRadius: 14, duration: 0.5 }, 0.35)
-    .to('.r-hero', { autoAlpha: 0, y: -50, filter: 'blur(10px)', duration: 0.45 }, 0)
+    .to(q('.sq-in', hero), { borderRadius: 3, duration: 0.5 }, 0.35)
+        .to('.r-hero', { autoAlpha: 0, y: -50, filter: 'blur(10px)', duration: 0.45 }, 0)
     .to('.r-progress-label', { autoAlpha: 0, duration: 0.3 }, 0.3)
     .to('.r-shade', { opacity: 0, duration: 0.5 }, 0.1);
 
@@ -226,7 +261,8 @@ function initReel(desktop: boolean, reduced: boolean) {
 
   // 3 · Flotan a distinto ritmo
   for (const el of squares) {
-    tl.to(el, { y: () => -Number(el.dataset.depth) * 0.22 * H(), duration: 1.1 }, 1.6);
+    // en celular flotan menos, para no tapar el texto de Nosotros
+    tl.to(el, { y: () => -Number(el.dataset.depth) * (desktop ? 0.22 : 0.1) * H(), duration: 1.1 }, 1.6);
   }
   tl.to('.r-about', { y: () => -0.05 * H(), duration: 1.1 }, 1.6);
 
@@ -241,20 +277,30 @@ function initReel(desktop: boolean, reduced: boolean) {
   // 5 · Best Pizza 2026 sobre la foto completa
   tl.to('.r-shade', { opacity: 1, duration: 0.3 }, 3.4)
     .to('.r-award', { autoAlpha: 1, duration: 0.01 }, 3.5)
-    .from('.r-award > *', { opacity: 0, y: 50, filter: 'blur(10px)', duration: 0.35, stagger: 0.06 }, 3.5)
+    // el sello «cae» y se estampa sobre la foto (grande y girado → su lugar, con un pequeño rebote)
+    .fromTo('.r-award-seal', { opacity: 0, scale: 2.4, rotation: -28, y: -60 },
+      { opacity: 1, scale: 1, rotation: -6, y: 0, duration: 0.3, ease: 'back.out(2.2)' }, 3.5)
+    // el texto llega sin desenfoque, para que se lea en cuanto aparece
+    .from('.r-award-text > *', { opacity: 0, y: 40, duration: 0.25, stagger: 0.05, ease: 'power2.out' }, 3.62)
     .to('.r-award', { autoAlpha: 0, y: -40, filter: 'blur(8px)', duration: 0.3 }, 4.1)
     .to('.r-shade', { opacity: 0, duration: 0.3 }, 4.2);
 
   // 6 · La foto se encoge al tamaño de una foto del carrusel y se desvanece; pasan las categorías
-  tl.to(mesa, { width: cardW, top: '57%', rotation: -4, duration: 0.7, ease: 'power2.inOut' }, 4.2)
-    .to(q('.sq-in', mesa), { borderRadius: 18, duration: 0.4 }, 4.45)
+  tl.to(mesa, { width: cardW, top: desktop ? '57%' : '53%', rotation: -4, duration: 0.7, ease: 'power2.inOut' }, 4.2)
+    .to(q('.sq-in', mesa), { borderRadius: 3, duration: 0.4 }, 4.45)
     .to(mesa, { autoAlpha: 0, scale: 0.9, duration: 0.25 }, 4.75)
     .to('.r-menu', { autoAlpha: 1, duration: 0.3 }, 4.75);
   words.forEach((w, i) => {
     const t = starts[i], win = wins[i], deck = decks[i], last = i === words.length - 1;
     const n = deck.querySelectorAll('.r-card').length;
     const rowW = () => n * cardW() + (n - 1) * gap();
-    tl.to(stage, { backgroundColor: () => catBg[i], duration: 0.3 }, t)
+    // al llegar a la primera categoría se va el cartón y los monitos pasan a blanco tenue
+    // el cartón solo en Ensaladas; los monitos cambian de tinta según el fondo
+    // (blancos sobre naranja; café sobre papel y cartón, para que el papel no se vea vacío)
+    const [monColor, monAlpha] = CAT_MONITOS[i] ?? CAT_MONITOS[0];
+    tl.to('.r-carton', { autoAlpha: i === 0 || i === 3 ? 1 : 0, duration: 0.3 }, t)
+      .to('.r-monitos', { backgroundColor: monColor, opacity: monAlpha, duration: 0.3 }, t)
+      .to(stage, { backgroundColor: () => catBg[i], duration: 0.3 }, t)
       .fromTo(w, { opacity: 0, x: i % 2 ? 90 : -90, filter: 'blur(14px)' },
         { opacity: 1, x: 0, filter: 'blur(0px)', duration: 0.35, ease: 'power2.out' }, t);
     if (n > 1) {
@@ -268,12 +314,7 @@ function initReel(desktop: boolean, reduced: boolean) {
         { autoAlpha: 1, y: 0, x: center, duration: 0.35, ease: 'power2.out' }, t);
     }
     const partner = q(`.r-partner[data-cat="${i}"]`, stage);
-    const ilus = qa(`.r-cat-ilu[data-cat="${i}"]`, stage);
-    if (ilus.length) {
-      tl.fromTo(ilus, { autoAlpha: 0, scale: 0.6, rotation: -25 }, { autoAlpha: 1, scale: 1, rotation: 0, duration: 0.4, stagger: 0.08, ease: 'back.out(1.6)' }, t + 0.05);
-      if (!last) tl.to(ilus, { autoAlpha: 0, scale: 0.8, rotation: 20, duration: 0.25 }, t + win - 0.3);
-    }
-    if (partner) tl.fromTo(partner, { autoAlpha: 0, y: 20 }, { autoAlpha: 1, y: 0, duration: 0.3 }, t + 0.1);
+    if (partner) tl.fromTo(partner, { autoAlpha: 0, y: 30, rotation: 16 }, { autoAlpha: 1, y: 0, rotation: 6, duration: 0.35, ease: 'back.out(1.6)' }, t + 0.12);
     if (!last) {
       if (partner) tl.to(partner, { autoAlpha: 0, duration: 0.2 }, t + win - 0.3);
       tl.to(w, { opacity: 0, x: i % 2 ? -70 : 70, filter: 'blur(14px)', duration: 0.3, ease: 'power2.in' }, t + win - 0.3);
@@ -282,6 +323,87 @@ function initReel(desktop: boolean, reduced: boolean) {
     }
   });
   tl.to({}, { duration: 0.01 }, TOTAL);
+
+  // ── Carrusel: contador «3 de 7», barra horizontal y botones Anterior / Siguiente ──
+  const swipe = q('.r-swipe', stage);
+  const count = q('.r-swipe-count', swipe);
+  const sFill = q('.r-swipe-track i', swipe);
+  const [prev, next] = qa<HTMLButtonElement>('.r-swipe-btn', swipe);
+  const deckN = decks.map((d) => d.querySelectorAll('.r-card').length);
+  // el carrusel i va de x0 a x1(i); «pos» = qué foto está al centro (con decimales)
+  const x0 = () => W() * 0.62;
+  const x1 = (i: number) => -(deckN[i] * cardW() + (deckN[i] - 1) * gap()) + W() * 0.06;
+  const stepW = () => cardW() + gap();
+  const pos = (i: number, p: number) => (W() / 2 - cardW() / 2 - (x0() + p * (x1(i) - x0()))) / stepW();
+  const pFor = (i: number, k: number) => (x0() - (W() / 2 - cardW() / 2 - k * stepW())) / (x0() - x1(i));
+  /** Categoría que está en pantalla (también las de una sola foto) y su avance p de 0 a 1. */
+  const current = () => {
+    const time = tl.time();
+    const last = decks.length - 1;
+    const i = decks.findIndex((_, j) => time >= starts[j] && (j === last ? time <= TOTAL : time < starts[j] + wins[j]));
+    return i < 0 ? null : { i, p: Math.min(1, (time - starts[i]) / wins[i]) };
+  };
+  /** Foto al centro (0 … n-1). */
+  const photoAt = (i: number, p: number) => (deckN[i] > 1 ? Math.min(deckN[i] - 1, Math.max(0, Math.round(pos(i, p)))) : 0);
+  /** Momento en que la foto k de la categoría i queda al centro (para una sola foto: cuando ya entró). */
+  const timeFor = (i: number, k: number) =>
+    deckN[i] > 1 ? starts[i] + Math.min(1, Math.max(0, pFor(i, k))) * wins[i] : starts[i] + 0.4;
+  const words4 = qa('.r-cat-word', stage).map((w) => w.dataset.word ?? '');
+  // 30-nov-2026 (pedido del cliente, para personas mayores): las flechas nunca se quedan «muertas».
+  // En la última foto, la flecha de avanzar apunta hacia abajo y lleva a la siguiente categoría
+  // (y después de Postres, a la carpeta de abajo); en la primera, la de regresar apunta hacia arriba.
+  function updateSwipe() {
+    const c = current();
+    swipe.classList.toggle('is-on', !!c);
+    if (!c) return;
+    const n = deckN[c.i];
+    const k = photoAt(c.i, c.p);
+    const label = `${k + 1} de ${n}`;
+    if (count.textContent !== label) count.textContent = label;
+    swipe.classList.toggle('is-single', n === 1);
+    gsap.set(sFill, { scaleX: n > 1 ? c.p : 1 });
+    const atEnd = k >= n - 1, atStart = k <= 0;
+    next.classList.toggle('is-down', atEnd);
+    prev.classList.toggle('is-up', atStart);
+    const nextWord = words4[c.i + 1];
+    next.setAttribute('aria-label', !atEnd ? 'Foto siguiente' : nextWord ? `Bajar a ${nextWord}` : 'Seguir bajando');
+    prev.setAttribute('aria-label', !atStart ? 'Foto anterior' : c.i > 0 ? `Subir a ${words4[c.i - 1]}` : 'Subir');
+  }
+  updateSwipe();
+  const goTo = (time: number) => {
+    const st = reelST!;
+    const y = st.start + (time / tl.duration()) * (st.end - st.start);
+    if (lenis) lenis.scrollTo(y, { duration: 1 }); else scrollTo({ top: y });
+  };
+  swipe.addEventListener('click', (e) => {
+    const b = (e.target as Element).closest<HTMLButtonElement>('.r-swipe-btn');
+    const c = current();
+    if (!b || !c) return;
+    const n = deckN[c.i];
+    const k = photoAt(c.i, c.p);
+    if (Number(b.dataset.step) > 0) {
+      if (k < n - 1) goTo(timeFor(c.i, k + 1));
+      else if (c.i < decks.length - 1) goTo(timeFor(c.i + 1, 0));
+      else { const f = document.querySelector('#carpeta'); if (f) scrollToEl(f); else goTo(TOTAL); }
+    } else {
+      if (k > 0) goTo(timeFor(c.i, k - 1));
+      else if (c.i > 0) goTo(timeFor(c.i - 1, deckN[c.i - 1] - 1));
+      else goTo(3.75); // antes de Pizzas: Restaurant Guru
+    }
+  });
+
+  // En celular: deslizar de lado sobre las fotos también las mueve (equivale a bajar)
+  const decksBox = q('.r-decks', stage);
+  let tx = 0, ty = 0, horiz: boolean | null = null;
+  decksBox.addEventListener('touchstart', (e) => { tx = e.touches[0].clientX; ty = e.touches[0].clientY; horiz = null; }, { passive: true });
+  decksBox.addEventListener('touchmove', (e) => {
+    if (!current()) return;
+    const x = e.touches[0].clientX, y = e.touches[0].clientY;
+    if (horiz === null && Math.abs(tx - x) + Math.abs(ty - y) > 8) horiz = Math.abs(tx - x) > Math.abs(ty - y);
+    if (!horiz) return;
+    scrollBy(0, (tx - x) * 1.6);
+    tx = x; ty = y;
+  }, { passive: true });
 }
 
 /* ── Las fotos de la escena se mueven un poco con el puntero (las más cercanas, más) ── */
@@ -310,13 +432,6 @@ function initSections(reduced: boolean) {
       scrollTrigger: { trigger: card, start: 'top 92%', once: true },
     });
   });
-  // Ilustraciones que flotan y giran un poco con el scroll
-  for (const d of qa('.deco')) {
-    gsap.fromTo(d, { y: 60, rotation: -8 }, {
-      y: -60, rotation: 8, ease: 'none',
-      scrollTrigger: { trigger: d.parentElement!, start: 'top bottom', end: 'bottom top', scrub: true },
-    });
-  }
   // Mosaico de Comunidad: las fotos llegan una tras otra
   gsap.from('.mosaic-tile', {
     y: 60, opacity: 0, rotation: (i: number) => [-3, 2, -2][i % 3], duration: 1.1, stagger: 0.12, ease: 'Out',

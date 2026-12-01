@@ -1,11 +1,9 @@
 import { forwardRef } from 'react';
-import quesos from '../assets/menu/ilustraciones/quesos-salami.webp';
-import pizza from '../assets/menu/ilustraciones/pizza.webp';
 
 /**
  * Fondo de la entrada y la portada del menú, como la portada de la carta impresa:
- * cartón (textura entregada por el restaurante), el mural de los monitos en café tenue
- * y dos ilustraciones de la carta en las esquinas. Todo es decorativo.
+ * cartón (textura entregada por el restaurante) y el mural de los monitos en café tenue.
+ * Todo es decorativo. Sin ilustraciones de colores en las esquinas (pedido del cliente, 30-nov-2026).
  */
 export const MuralBackdrop = forwardRef<HTMLDivElement>(function MuralBackdrop(_, ref) {
   return (
@@ -14,8 +12,6 @@ export const MuralBackdrop = forwardRef<HTMLDivElement>(function MuralBackdrop(_
         <div className="mural__paper" />
         <div className="mural__lines" />
       </div>
-      <img className="mural__ilu mural__ilu--tr" src={quesos} alt="" />
-      <img className="mural__ilu mural__ilu--bl" src={pizza} alt="" />
     </div>
   );
 });

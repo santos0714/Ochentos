@@ -85,7 +85,7 @@ export function FloatingButtons({ afterHero = false }: { afterHero?: boolean }) 
 
 export function SiteFooter() {
   return (
-    <footer className="footer monitos">
+    <footer className="footer monitos tear tear-olivo" data-tone="olive">
       <div className="wrap">
         <div className="footer-top">
           <img className="footer-logo" src={O.logo} alt={BRAND.name} width={1161} height={125} loading="lazy" />

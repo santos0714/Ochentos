@@ -1710,7 +1710,7 @@ html { scroll-padding-top: calc(var(--bar-h, 106px) + 6px); }
 /* Descripciones de platillos sin itálica (pedido del cliente) */
 .item__detail, .sheet__detail, .acc__desc, .section__desc, .acc__note, .section__note { font-style: normal; }
 
-/* Fondo de la entrada y la portada: cartón + mural de monitos + ilustraciones de la carta */
+/* Fondo de la entrada y la portada: cartón + mural de monitos (sin ilustraciones) */
 .mural { position: absolute; inset: 0; z-index: -2; overflow: hidden; background: #c4a074; }
 .mural__move { position: absolute; inset: -6% 0; will-change: transform; }
 .mural__paper { position: absolute; inset: 0; background: url('../assets/menu/carton.webp') center / cover; }
@@ -1719,9 +1719,6 @@ html { scroll-padding-top: calc(var(--bar-h, 106px) + 6px); }
   -webkit-mask: url('../assets/menu/monitos.webp') center top / max(100%, 700px) auto repeat-y;
           mask: url('../assets/menu/monitos.webp') center top / max(100%, 700px) auto repeat-y;
 }
-.mural__ilu { position: absolute; width: clamp(110px, 26vw, 250px); height: auto; filter: drop-shadow(0 6px 10px rgba(60, 40, 20, 0.25)); }
-.mural__ilu--tr { top: -2%; right: -6%; transform: rotate(8deg); animation: fade-in 900ms 300ms both; }
-.mural__ilu--bl { bottom: -4%; left: -8%; transform: rotate(-10deg); animation: fade-in 900ms 450ms both; }
 
 /* Portada del menú sobre el cartón: textos oscuros (iguales en tema claro y oscuro) */
 .hero { background: #c4a074; color: #2b1d12; }

@@ -9,19 +9,23 @@
 @import 'lenis/dist/lenis.css';
 
 /*
-  Paleta (pedido del cliente, 28-nov-2026): el naranja del logotipo, blanco y un verde
-  olivo oscuro del valle, que combina con el naranja y deja respirar las fotos.
+  Paleta de TRES colores (30-nov-2026, el cliente pidió menos colores y recuperar la elegancia):
+    olivo oscuro del valle (en varios tonos)  ·  crema (papel)  ·  cartón de la carta impresa
+  El cartón ocupa el lugar que tenía el naranja: fondo con textura en Pizzas y en la entrada,
+  y color de acento (letras script, barras, estrellas). --carton-ink es el cartón oscuro para
+  texto sobre crema. Fuera quedan naranja, rojo, petróleo y café.
   Bebas Neue para los títulos grandes, Yellowtail naranja para acentos, Karla para leer.
 */
 :root {
-  --orange: #f0701e;        /* logotipo */
-  --orange-ink: #b9500f;    /* naranja para texto sobre blanco (4.9:1) */
-  --white: #ffffff;
-  --paper: #f7f1e8;
-  --petrol: #0f343c;       /* azul petróleo: la escena del inicio */
-  --petrol-2: #1a4852;
-  --olive: #2c3622;        /* olivo: de Eventos en adelante */
+  --carton: #c4a074;        /* cartón de la carta impresa: acento sobre olivo */
+  --carton-ink: #7d5b34;    /* cartón oscuro para texto sobre crema (5.3:1) */
+  --carton-tex: var(--carton) url('../assets/menu/carton.webp') center / cover;
+  --white: #fffdf8;        /* crema más clara (texto sobre olivo, tarjetas) */
+  --paper: #f7f1e8;        /* crema */
+  --photo-paper: #fbf8f1;  /* marco de las fotos «pegadas» */
+  --olive: #2c3622;        /* olivo: secciones oscuras */
   --olive-2: #3b4730;
+  --on-dark: rgba(255, 253, 248, .8); /* texto corrido sobre olivo */
   --ink: #1e2417;
   --ink-2: #555d4b;
   --line: #e4dccf;
@@ -45,7 +49,7 @@ img { display: block; max-width: 100%; }
 a { color: inherit; }
 h1, h2, h3, p, ul, figure { margin: 0; }
 ul { padding: 0; list-style: none; }
-:focus-visible { outline: 3px solid var(--orange); outline-offset: 3px; border-radius: 6px; }
+:focus-visible { outline: 3px solid var(--carton); outline-offset: 3px; border-radius: 6px; }
 .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 .skip { position: fixed; left: 12px; top: -60px; z-index: 200; padding: 12px 18px; background: var(--white); color: var(--ink); border-radius: 8px; font-weight: 700; }
 .skip:focus { top: 12px; }
@@ -53,7 +57,7 @@ ul { padding: 0; list-style: none; }
 .row { display: flex; flex-wrap: wrap; gap: 12px; }
 
 /* ── Tipos ── */
-.kicker { font: 400 clamp(1.6rem, 3vw, 2.1rem)/1 var(--f-script); color: var(--orange-ink); }
+.kicker { font: 400 clamp(1.6rem, 3vw, 2.1rem)/1 var(--f-script); color: var(--carton-ink); }
 .kicker-ink { color: var(--ink); }
 .display { margin-top: 6px; font: 400 clamp(3rem, 8vw, 6.5rem)/0.92 var(--f-display); letter-spacing: 0.01em; color: var(--ink); }
 .body { color: var(--ink-2); line-height: 1.7; max-width: 58ch; }
@@ -79,17 +83,17 @@ ul { padding: 0; list-style: none; }
   display: inline-flex; align-items: center; height: var(--h);
   margin-left: calc(-1 * var(--flush)); padding-left: var(--flush);
   border-style: solid; border-width: 0 calc(var(--h) * .55) 0 0;
-  border-image: url('../assets/menu/liston.webp') 0 118 0 40 fill / 0 calc(var(--h) * .55) 0 calc(var(--h) * .19) stretch;
-  filter: drop-shadow(-4px 6px 0 rgba(30, 24, 18, .22));
+  border-image: url('../assets/menu/liston.svg') 0 118 0 40 fill / 0 calc(var(--h) * .55) 0 calc(var(--h) * .19) stretch;
+  filter: drop-shadow(-4px 6px 0 rgba(14, 18, 10, .2));
 }
 .ribbon span {
   padding-right: calc(var(--h) * .1); margin-top: calc(var(--h) * -.04);
-  font: 400 calc(var(--h) * .56)/1 var(--f-script); color: #c4261a; white-space: nowrap;
+  font: 400 calc(var(--h) * .56)/1 var(--f-script); color: var(--carton-ink); white-space: nowrap;
 }
 .ribbon-center {
   margin-left: 0; padding: 0 calc(var(--h) * .2);
   border-width: 0 calc(var(--h) * .55);
-  border-image: url('../assets/menu/liston-doble.webp') 0 118 0 118 fill / 0 calc(var(--h) * .55) stretch;
+  border-image: url('../assets/menu/liston-doble.svg') 0 118 0 118 fill / 0 calc(var(--h) * .55) stretch;
 }
 .ribbon-center span { padding: 0; }
 .ribbon-lg { --h: clamp(76px, 9vw, 124px); margin-top: 0; }
@@ -121,16 +125,17 @@ ul { padding: 0; list-style: none; }
 }
 .btn:hover, .btn:focus-visible { color: var(--fill-ink); border-color: var(--fill); }
 .btn:hover::before, .btn:focus-visible::before { transform: scaleX(1); transform-origin: left; }
-.btn-accent { --b: var(--orange); --fill: var(--orange); }
+.btn-accent { --b: var(--carton); --fill: var(--carton); }
 .btn-ink { --b: rgba(30, 36, 23, .35); --fill: var(--ink); --fill-ink: var(--white); color: var(--ink); }
-.btn-ink.btn-accent { --b: var(--orange); --fill: var(--orange); --fill-ink: var(--ink); }
+.btn-ink.btn-accent { --b: var(--carton); --fill: var(--carton); --fill-ink: var(--ink); }
 .btn-sm { min-height: 44px; min-width: 0; padding: 0 26px; font-size: .9375rem; }
 @media (max-width: 599.98px) { .btn { white-space: normal; padding: 0 28px; } }
 
 /* ── Entrada ── */
 .intro { position: fixed; inset: 0; z-index: 150; display: grid; place-items: center; pointer-events: none;
   animation: intro-gone 0s 5s forwards; /* por si el JavaScript fallara */ }
-.intro-half { position: absolute; left: 0; right: 0; height: 50.5%; background: var(--orange); }
+/* La cortina de entrada es la única parte en naranja del logotipo (pedido del cliente, 30-nov-2026) */
+.intro-half { position: absolute; left: 0; right: 0; height: 50.5%; background: #f0701e; }
 .intro-top { top: 0; }
 .intro-bottom { bottom: 0; }
 .intro-logo { position: relative; width: min(560px, 76vw); height: auto; }
@@ -145,11 +150,11 @@ ul { padding: 0; list-style: none; }
 }
 /*
   Al bajar: sin franja sólida; un desvanecido que toma el color de lo que está detrás
-  (data-tone lo pone scenes.ts): petróleo en la escena, naranja en Pizzas, claro en Pastas
+  (data-tone lo pone scenes.ts): olivo en la escena, cartón en Pizzas, claro en Pastas
   y Postres, olivo en Ensaladas y de ahí en adelante. Sobre lo claro, el texto es oscuro.
 */
-.nav { --nav-rgb: 15, 52, 60; --nav-ink: rgba(255, 255, 255, .88); --nav-ink-hi: #fff; --nav-line: rgba(255, 255, 255, .45); }
-.nav[data-tone='orange'] { --nav-rgb: 196, 82, 14; }
+.nav { --nav-rgb: 44, 54, 34; --nav-ink: rgba(255, 255, 255, .88); --nav-ink-hi: #fff; --nav-line: rgba(255, 255, 255, .45); }
+.nav[data-tone='carton'] { --nav-rgb: 196, 160, 116; --nav-ink: rgba(30, 36, 23, .82); --nav-ink-hi: var(--ink); --nav-line: rgba(30, 36, 23, .4); }
 .nav[data-tone='olive'], .nav.past:not([data-tone]) { --nav-rgb: 44, 54, 34; }
 .nav[data-tone='paper'] { --nav-rgb: 247, 241, 232; --nav-ink: rgba(30, 36, 23, .82); --nav-ink-hi: var(--ink); --nav-line: rgba(30, 36, 23, .4); }
 .nav::before {
@@ -166,8 +171,8 @@ ul { padding: 0; list-style: none; }
   font: 400 .8125rem/1 var(--f-nav); letter-spacing: .16em; text-transform: uppercase;
   transition: color .5s var(--ease);
 }
-.nav:not([data-tone='paper']) .nav-links a { text-shadow: 0 1px 10px rgba(0, 0, 0, .25); }
-.nav-links a::after { content: ''; position: absolute; left: 0; right: 0; bottom: 3px; height: 1px; background: var(--orange); transform: scaleX(0); transform-origin: right; transition: transform .45s var(--ease); }
+.nav:not([data-tone='paper']):not([data-tone='carton']) .nav-links a { text-shadow: 0 1px 10px rgba(0, 0, 0, .25); }
+.nav-links a::after { content: ''; position: absolute; left: 0; right: 0; bottom: 3px; height: 1px; background: var(--carton); transform: scaleX(0); transform-origin: right; transition: transform .45s var(--ease); }
 .nav-links a:hover { color: var(--nav-ink-hi); }
 .nav-links a:hover::after { transform: scaleX(1); transform-origin: left; }
 .nav .btn-sm {
@@ -178,17 +183,31 @@ ul { padding: 0; list-style: none; }
 @media (max-width: 899.98px) { .nav { justify-content: flex-end; } }
 
 /* ════ Escena fija ════ */
-.reel-stage { position: relative; height: 100svh; overflow: hidden; background: var(--petrol); }
-.r-monitos { inset: -12% 0; z-index: 0; --monitos-color: var(--white); --monitos-alpha: .09; will-change: transform; }
+.reel-stage { position: relative; height: 100svh; overflow: hidden; background: var(--carton); }
+/* Nosotros y Pizzas sobre el cartón con textura y los monitos en olivo bien visibles (pedido del
+   cliente, 30-nov-2026); en Pastas la capa de cartón se va y queda el color de cada categoría */
+.r-carton { position: absolute; inset: 0; z-index: 0; background: var(--carton-tex); }
+.r-monitos { inset: -12% 0; z-index: 0; --monitos-color: var(--olive); --monitos-alpha: .26; will-change: transform; }
 .sq { position: absolute; left: 50%; top: 50%; aspect-ratio: 1 / 1; width: 30vmin; transform: translate(-50%, -50%); z-index: 2; will-change: transform, width; }
 .sq-terraza { width: 104vmax; z-index: 1; }
 .sq-mesa { z-index: 3; }
-.sq-in { position: relative; width: 100%; height: 100%; overflow: hidden; border-radius: 14px; box-shadow: 0 30px 60px -28px rgba(0, 0, 0, .6); background: var(--petrol-2); }
-.sq img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; user-select: none; }
+.sq-in { position: relative; width: 100%; height: 100%; overflow: hidden; border-radius: 3px; box-shadow: 0 24px 44px -22px rgba(14, 18, 10, .65), 0 2px 4px rgba(14, 18, 10, .18); background: var(--photo-paper); }
+.sq { --fr: calc(var(--frame, 0px) * var(--show, 1)); }
+.sq img { position: absolute; inset: var(--fr); width: calc(100% - 2 * var(--fr)); height: calc(100% - 2 * var(--fr)); object-fit: cover; user-select: none; }
+/* cinta adhesiva encima de cada foto (como fotos pegadas en el cartón) */
+.sq::after, .r-card::before {
+  content: ''; position: absolute; z-index: 2; left: 50%; top: 0; width: clamp(56px, 32%, 120px); height: clamp(16px, 2.6vmin, 26px);
+  transform: translate(-50%, -45%) rotate(var(--tape-r, -3deg)); opacity: var(--show, 1); pointer-events: none;
+  background: linear-gradient(180deg, rgba(251, 248, 241, .82), rgba(240, 232, 218, .76));
+  box-shadow: 0 1px 3px rgba(14, 18, 10, .22);
+  clip-path: polygon(0 8%, 4% 0, 8% 10%, 12% 2%, 88% 2%, 92% 10%, 96% 0, 100% 8%, 100% 92%, 96% 100%, 92% 90%, 88% 98%, 12% 98%, 8% 90%, 4% 100%, 0 92%);
+}
+.sq-queso::after, .sq-pasta::after { --tape-r: 4deg; left: 38%; }
+.sq-ensalada::after, .sq-mesa::after { --tape-r: -6deg; left: 60%; }
 .r-shade {
   position: absolute; inset: 0; z-index: 4; pointer-events: none;
-  background: linear-gradient(to top, rgba(20, 24, 15, .82) 0%, rgba(20, 24, 15, .35) 38%, rgba(20, 24, 15, 0) 62%),
-    linear-gradient(to bottom, rgba(10, 30, 34, .62) 0%, rgba(10, 30, 34, .25) 12%, rgba(10, 30, 34, 0) 24%);
+  background: linear-gradient(to top, rgba(10, 9, 6, .94) 0%, rgba(10, 9, 6, .78) 28%, rgba(10, 9, 6, .4) 52%, rgba(10, 9, 6, 0) 72%),
+    linear-gradient(to bottom, rgba(14, 10, 6, .62) 0%, rgba(14, 10, 6, .25) 12%, rgba(14, 10, 6, 0) 24%);
 }
 
 /* 1 · Portada: la foto y el logotipo en blanco, nada más */
@@ -210,18 +229,28 @@ ul { padding: 0; list-style: none; }
   display: flex; flex-direction: column; align-items: center; gap: 14px; pointer-events: none;
 }
 .r-progress-label { writing-mode: vertical-rl; font: 400 .6875rem/1 var(--f-nav); letter-spacing: .24em; text-transform: uppercase; color: rgba(255, 255, 255, .8); }
-.r-progress-track { position: relative; width: 3px; height: clamp(90px, 22vh, 180px); background: rgba(255, 255, 255, .3); border-radius: 3px; overflow: hidden; box-shadow: 0 0 10px rgba(0, 0, 0, .2); }
-.r-progress-track i { position: absolute; inset: 0; background: var(--orange); transform-origin: top; transform: scaleY(0); }
+.r-progress-track { position: relative; width: 3px; height: clamp(90px, 22vh, 180px); background: rgba(255, 253, 248, .55); border-radius: 3px; overflow: hidden; box-shadow: 0 0 10px rgba(0, 0, 0, .2); }
+.r-progress-track i { position: absolute; inset: 0; background: var(--ink); transform-origin: top; transform: scaleY(0); }
 
 /* 2 · Nosotros: texto al centro, fotos alrededor */
 .r-about {
   position: absolute; left: 50%; top: 50%; z-index: 5; width: min(560px, 84vw); transform: translate(-50%, -50%);
-  text-align: center; color: var(--white);
+  text-align: center; color: var(--ink);
 }
-.r-kicker { font: 400 clamp(1.8rem, 3.4vw, 2.6rem)/1 var(--f-script); color: var(--orange); }
+/* Nosotros (30-nov-2026, elegido por el cliente): fondo verde más oscuro con monitos crema, sin cartón
+   (scenes.ts, NOS); la letra va en crema. Descartados: hoja rasgada, vidrio, tira blanca, placa, fondo blanco. */
+.r-about .r-about-title { color: var(--white); }
+.r-about .r-about-text { color: var(--on-dark); }
+.r-kicker { font: 400 clamp(1.8rem, 3.4vw, 2.6rem)/1 var(--f-script); color: var(--carton); }
 .r-about-title { margin-top: 8px; font: 400 clamp(3rem, 7vw, 5.6rem)/0.9 var(--f-display); }
-.r-about-text { margin: 16px auto 0; max-width: 44ch; font-size: clamp(1rem, 1.3vw, 1.125rem); line-height: 1.6; color: rgba(255, 255, 255, .88); }
-@media (max-width: 899.98px) { .r-about { top: 54%; } }
+.r-about-text { margin: 16px auto 0; max-width: 44ch; font-size: clamp(1rem, 1.3vw, 1.125rem); line-height: 1.6; color: var(--ink); font-weight: 500; }
+@media (max-width: 899.98px) { .r-about { top: 55%; } }
+/* celulares bajitos: el texto de Nosotros un poco más compacto para que quepa entre las fotos */
+@media (max-width: 899.98px) and (max-height: 740px) {
+  .r-about-title { font-size: 2.5rem; }
+  .r-about-text { margin-top: 10px; font-size: 1rem; line-height: 1.5; }
+  .r-about .ribbon { --h: 46px; }
+}
 
 /* 4 · Reconocimiento */
 .r-award { position: absolute; left: var(--gutter); right: var(--gutter); bottom: 56px; z-index: 5; color: var(--white); display: flex; align-items: flex-end; gap: clamp(14px, 2.5vw, 32px); }
@@ -229,82 +258,112 @@ ul { padding: 0; list-style: none; }
 /* sombra detrás del texto para que resalte sobre la foto */
 .r-award::before {
   content: ''; position: absolute; z-index: -1; left: -12vw; right: -12vw; bottom: -80px; height: 150%;
-  background: radial-gradient(ellipse at 30% 75%, rgba(8, 10, 6, .72), rgba(8, 10, 6, .35) 50%, rgba(8, 10, 6, 0) 72%);
+  background: radial-gradient(ellipse at 30% 75%, rgba(6, 5, 3, .88), rgba(6, 5, 3, .55) 50%, rgba(6, 5, 3, 0) 74%);
   pointer-events: none;
 }
-/* letras con relieve 3D y sombras suaves */
+/* letras con relieve 3D: cara blanca nítida y relieve olivo oscuro (antes el relieve era claro y
+   se confundía con la letra; 30-nov-2026 el cliente pidió más legibilidad) */
 .r-award-big {
-  text-shadow: 1px 1px 0 #e7e1d6, 2px 2px 0 #d3cbbd, 3px 3px 0 #bcb2a1, 4px 4px 0 #a39886, 5px 5px 0 #8a7f6d,
-    8px 12px 22px rgba(0, 0, 0, .55), 0 0 2px rgba(0, 0, 0, .25);
+  letter-spacing: .015em;
+  text-shadow: 1px 1px 0 #2c3622, 2px 2px 0 #262f1d, 3px 3px 0 #1e2417, 4px 4px 0 #181d12, 5px 5px 0 #12160d,
+    0 0 1px rgba(0, 0, 0, .6), 8px 14px 26px rgba(0, 0, 0, .7);
 }
 .r-award-small {
-  text-shadow: 1px 1px 0 #d4600f, 2px 2px 0 #b8510c, 3px 3px 0 #9a430a, 6px 9px 16px rgba(0, 0, 0, .55);
+  text-shadow: 1px 1px 0 #2c3622, 2px 2px 0 #1e2417, 3px 3px 0 #12160d, 6px 10px 18px rgba(0, 0, 0, .7);
 }
 @media (max-width: 599.98px) { .r-award { flex-direction: column; align-items: flex-start; } }
 .r-award-big { font: 400 clamp(3.4rem, 10vw, 8.5rem)/0.88 var(--f-display); }
-.r-award-small { margin-top: 12px; font: 400 clamp(2rem, 4.4vw, 3.6rem)/1 var(--f-display); color: var(--orange); letter-spacing: .02em; }
+.r-award-small { margin-top: 12px; font: 400 clamp(2rem, 4.4vw, 3.6rem)/1 var(--f-display); color: var(--carton); letter-spacing: .02em; }
 
 /* 5 · Lo que servimos */
+.reel-stage { --cy: 57%; }
+@media (max-width: 899.98px) { .reel-stage { --cy: 53%; } }
 .r-cats { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
 /* La palabra va completa, justo encima del cuadro central (--cat = su lado, lo pone scenes.ts) */
+/* Es un SVG (CatWord en Reel.tsx): alto = mayúsculas de Bebas a min(22vw, 17vh); el ancho sale del texto */
 .r-cat-word {
-  position: absolute; left: 50%; top: calc(57% - var(--cat, 300px) / 2 - 10px);
-  font: 400 min(22vw, 17vh)/0.8 var(--f-display); letter-spacing: 0.01em; white-space: nowrap;
+  position: absolute; left: 50%; top: calc(var(--cy) - var(--cat, 300px) / 2 - 10px);
+  /* alto de las mayúsculas; si la palabra no cabe a lo ancho (Ensaladas en celular), se achica */
+  height: min(calc(min(22vw, 17vh) * var(--cap, .74)), calc(92vw / var(--ratio, 3))); width: auto; aspect-ratio: var(--ratio, 3);
 }
-.r-cat-word:nth-child(1) { color: var(--white); }
-.r-cat-word:nth-child(2) { color: var(--orange); }
-.r-cat-word:nth-child(3) { color: var(--orange); }
-.r-cat-word:nth-child(4) { color: var(--orange); }
-/* Ilustraciones de la carta a los lados de la palabra de la categoría */
-.r-cat-ilu {
-  position: absolute; z-index: 4; pointer-events: none; height: auto;
-  width: clamp(70px, 10vw, 150px); top: calc(57% - var(--cat, 360px) / 2 - min(17vh, 22vw) - 10px);
-  filter: drop-shadow(0 8px 14px rgba(0, 0, 0, .25));
-}
-.r-cat-ilu--0 { left: calc(50% + min(26vw, 260px)); }
-.r-cat-ilu--1 { right: calc(50% + min(26vw, 260px)); top: calc(57% - var(--cat, 360px) / 2 - 40px); width: clamp(60px, 8vw, 120px); }
-@media (max-width: 599.98px) { .r-cat-ilu { width: 66px; } .r-cat-ilu--0 { left: auto; right: 10px; } .r-cat-ilu--1 { right: auto; left: 10px; } }
+.r-cat-word text { font: 400 100px var(--f-display); letter-spacing: 1px; }
 /* Nombre del platillo en las fotos originales del restaurante */
 .r-card { position: relative; }
 .r-card-name {
-  position: absolute; left: 10px; bottom: 10px; padding: 6px 12px 4px; border-radius: 4px;
-  background: rgba(255, 255, 255, .94); color: var(--ink); font: 400 1.25rem/1 var(--f-display); letter-spacing: .03em;
+  position: absolute; left: 16px; bottom: 16px; padding: 6px 12px 4px; border-radius: 4px;
+  background: rgba(251, 248, 241, .95); color: var(--ink); font: 400 1.25rem/1 var(--f-display); letter-spacing: .03em;
   box-shadow: 0 6px 14px -6px rgba(0, 0, 0, .4);
 }
 /* Logotipo de Galletas Angelinos en Postres: discreto, en una esquina (no encima de la foto) */
+/* Postres: el logotipo de Angelinos va como una tarjetita pegada junto al Tiramisú (antes era
+   un logo chico en la esquina y la sección se veía vacía; 30-nov-2026) */
 .r-partner {
-  position: absolute; z-index: 5; left: var(--gutter); bottom: 34px; width: clamp(84px, 9vw, 130px); height: auto;
-  opacity: .92; pointer-events: none;
+  position: absolute; z-index: 5; pointer-events: none; height: auto;
+  left: calc(50% + var(--cw, 280px) * .5 + clamp(18px, 3vw, 48px)); top: calc(var(--cy) - var(--cat, 360px) * .18);
+  width: clamp(130px, 14vw, 200px); padding: clamp(10px, 1.2vw, 16px);
+  background: var(--photo-paper); border-radius: 3px;
+  box-shadow: 0 22px 38px -20px rgba(14, 18, 10, .6), 0 2px 4px rgba(14, 18, 10, .18);
 }
-@media (max-width: 899.98px) { .r-partner { bottom: auto; top: 78px; left: 14px; width: 74px; } }
+@media (max-width: 899.98px) {
+  .r-partner { left: calc(50% + var(--cw, 220px) * .5 - 56px); top: calc(var(--cy) + var(--cat, 300px) * .22); width: 104px; padding: 8px; }
+}
 /* Carrusel suelto de cada categoría: fotos 4:5 a desnivel y giradas; el scroll mueve la fila
    (scenes.ts). Al pasar el cursor, la foto se endereza y crece un poco. */
 .r-decks { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
 .r-deck {
-  position: absolute; left: 0; top: calc(57% - var(--cat, 360px) / 2);
+  position: absolute; left: 0; top: calc(var(--cy) - var(--cat, 360px) / 2);
   display: flex; gap: calc(var(--cw, 280px) * .14); will-change: transform;
 }
 .r-card {
   flex: none; width: var(--cw, 280px); aspect-ratio: 4 / 5; margin: 0; pointer-events: auto;
-  border-radius: 18px; overflow: hidden; background: var(--petrol-2);
-  box-shadow: 0 28px 50px -24px rgba(0, 0, 0, .55);
+  padding: clamp(6px, 1vmin, 10px); border-radius: 3px; background: var(--photo-paper);
+  box-shadow: 0 26px 46px -22px rgba(14, 18, 10, .6), 0 2px 4px rgba(14, 18, 10, .18);
   transform: translateY(var(--drop, 0%)) rotate(var(--tilt, 0deg));
   transition: transform .6s var(--ease), box-shadow .6s var(--ease);
 }
 .r-card:hover { transform: translateY(calc(var(--drop, 0%) - 3%)) rotate(0deg) scale(1.05); box-shadow: 0 40px 70px -26px rgba(0, 0, 0, .6); position: relative; z-index: 1; }
-.r-card img { width: 100%; height: 100%; object-fit: cover; user-select: none; }
+.r-card img { display: block; width: 100%; height: 100%; object-fit: cover; user-select: none; }
+.r-card:nth-child(2n)::before { --tape-r: 5deg; left: 40%; }
+.r-card:nth-child(3n)::before { --tape-r: -7deg; left: 58%; }
 .r-deck:not(.is-many) .r-card { transform: rotate(-3deg); }
 .r-menu {
   position: absolute; inset: 0; z-index: 5; pointer-events: none;
   display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 96px 16px 32px;
 }
 @media (max-width: 899.98px) { .r-menu { padding-bottom: 100px; } } /* deja libre la esquina del botón de WhatsApp */
-.r-menu .btn { pointer-events: auto; background: rgba(255, 255, 255, .92); border-color: transparent; }
+.r-menu .btn { pointer-events: auto; background: rgba(251, 248, 241, .94); border-color: transparent; }
+/* Señal del carrusel, justo debajo de las fotos: «‹ Anterior · 3 de 7 · Siguiente ›» y una barra
+   que se llena de izquierda a derecha. Solo aparece mientras pasa un carrusel. */
+.r-menu-foot { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+/* 30-nov-2026: botones chicos y redondos con flecha, como los de Instagram y WhatsApp (antes eran grandes) */
+.r-swipe {
+  transform: translateY(8px);
+  display: flex; align-items: center; gap: 12px;
+  opacity: 0; visibility: hidden; transition: opacity .35s var(--ease), transform .35s var(--ease), visibility 0s .35s;
+}
+.r-swipe.is-on { opacity: 1; visibility: visible; pointer-events: auto; transform: none; transition-delay: 0s; }
+.r-swipe-btn {
+  width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; display: grid; place-items: center; cursor: pointer;
+  background: rgba(30, 36, 23, .78); color: #fff; box-shadow: 0 6px 16px -6px rgba(0, 0, 0, .45);
+  transition: background-color .3s var(--ease), transform .3s var(--ease), opacity .3s;
+}
+.r-swipe-btn svg { width: 20px; height: 20px; }
+.r-swipe-btn:hover:not(:disabled), .r-swipe-btn:focus-visible { background: var(--carton-ink); transform: scale(1.06); }
+.r-swipe-btn:focus-visible { outline: 2px solid var(--white); outline-offset: 3px; }
+.r-swipe-btn:disabled { opacity: .3; cursor: default; }
+.r-swipe-mid {
+  display: flex; flex-direction: column; align-items: center; gap: 5px; min-width: 64px; padding: 6px 10px 7px; border-radius: 6px;
+  background: rgba(251, 248, 241, .9); box-shadow: 0 6px 16px -8px rgba(0, 0, 0, .4);
+}
+.r-swipe-count { font: 400 1.125rem/1 var(--f-display); letter-spacing: .04em; color: var(--ink); }
+.r-swipe-track { position: relative; width: 100%; height: 3px; border-radius: 3px; background: rgba(30, 36, 23, .15); overflow: hidden; }
+.r-swipe-track i { position: absolute; inset: 0; background: var(--carton); transform-origin: left; transform: scaleX(0); }
+.r-decks { touch-action: pan-y; }
 
 /* ════ Sucursales ════ */
-.branches { background: var(--white); padding: clamp(90px, 12vw, 150px) 0; overflow-x: clip; }
+.branches { padding: clamp(90px, 12vw, 150px) 0; overflow-x: clip; }
 .branch-grid { margin-top: clamp(36px, 5vw, 64px); display: grid; gap: 28px; }
-.branch { background: var(--paper); border-radius: 22px; overflow: hidden; display: flex; flex-direction: column; }
+.branch { background: var(--paper); border-radius: 4px; box-shadow: 0 24px 44px -26px rgba(14, 18, 10, .6); overflow: hidden; display: flex; flex-direction: column; }
 .branch-photo { aspect-ratio: 1 / 1; overflow: hidden; }
 .branch-photo img { width: 100%; height: 100%; object-fit: cover; transition: transform 1.2s var(--ease); }
 .branch:hover .branch-photo img { transform: scale(1.05); }
@@ -320,7 +379,7 @@ ul { padding: 0; list-style: none; }
 
 /* ════ Eventos (con la cartelera) ════ */
 .events { background: var(--paper); padding: clamp(90px, 12vw, 150px) 0; overflow: hidden; }
-.events.monitos { --monitos-color: #6b4a2c; --monitos-alpha: .12; }
+.events.monitos { --monitos-color: var(--olive); --monitos-alpha: .045; }
 .events-intro { margin-top: 22px; }
 .subdisplay { margin-top: 6px; font: 400 clamp(2.4rem, 5vw, 4rem)/0.95 var(--f-display); color: var(--ink); }
 .music-grid { margin-top: clamp(48px, 7vw, 90px); display: grid; gap: 48px; align-items: center; }
@@ -331,46 +390,40 @@ ul { padding: 0; list-style: none; }
 @media (min-width: 900px) { .music-grid { grid-template-columns: .8fr 1.2fr; gap: 90px; } .music-poster { width: 100%; } }
 
 /* ════ Apoyo a la comunidad ════ */
-.community { background: var(--olive); color: var(--white); padding: clamp(90px, 12vw, 150px) 0; }
-.community .kicker { color: var(--orange); }
+.community { color: var(--white); padding: clamp(90px, 12vw, 150px) 0; }
+.community .kicker { color: var(--carton); }
 .community { position: relative; overflow: hidden; }
 .community .wrap { position: relative; z-index: 1; }
-.community.monitos { --monitos-color: var(--white); --monitos-alpha: .07; }
 .community .display { color: var(--white); max-width: 16ch; font-size: clamp(2.8rem, 5.6vw, 4.8rem); }
 .community-grid { display: grid; gap: 36px; align-items: end; }
-.lead { font-size: clamp(1.1875rem, 1.8vw, 1.5rem); line-height: 1.5; color: rgba(255, 255, 255, .88); max-width: 34ch; }
+.lead { font-size: clamp(1.1875rem, 1.8vw, 1.5rem); line-height: 1.5; color: var(--on-dark); max-width: 34ch; }
 .community-text .row { margin-top: 28px; }
 @media (min-width: 900px) { .community-grid { grid-template-columns: 1.2fr 1fr; gap: 80px; } }
 
 /* ════ Pie ════ */
-.footer { background: var(--olive); color: rgba(255, 255, 255, .78); padding: clamp(70px, 9vw, 110px) 0 36px; }
+.footer { background: var(--ink); color: rgba(255, 255, 255, .78); padding: clamp(70px, 9vw, 110px) 0 36px; }
 .footer.monitos { --monitos-color: var(--white); --monitos-alpha: .05; }
 .footer-top { display: flex; flex-direction: column; gap: 12px; padding-bottom: 44px; border-bottom: 1px solid rgba(255, 255, 255, .14); }
 .footer-logo { width: min(520px, 100%); height: auto; }
-.footer-tag { font: 400 clamp(1.8rem, 4vw, 2.5rem)/1.1 var(--f-script); color: var(--orange); }
+.footer-tag { font: 400 clamp(1.8rem, 4vw, 2.5rem)/1.1 var(--f-script); color: var(--carton); }
 .footer-cols { display: grid; gap: 32px; padding: 40px 0; }
 .footer-cols h3 { font: 400 1.6rem/1 var(--f-display); letter-spacing: .03em; color: var(--white); margin-bottom: 12px; }
 .footer-cols ul { display: grid; gap: 2px; }
 .footer-cols a { display: inline-block; padding: 8px 0; text-decoration: none; }
-.footer-cols a:hover { color: var(--orange); text-decoration: underline; text-underline-offset: 4px; }
+.footer-cols a:hover { color: var(--carton); text-decoration: underline; text-underline-offset: 4px; }
 .footer-legal { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; padding-top: 22px; border-top: 1px solid rgba(255, 255, 255, .14); font-size: .9375rem; }
 @media (min-width: 700px) { .footer-cols { grid-template-columns: repeat(3, 1fr); } }
 
-/* ── Ilustraciones de la carta que flotan en las secciones ── */
+/* ── Sucursales y Novedades: el contenido va encima de los monitos ── */
 .branches { position: relative; }
-.deco { position: absolute; z-index: 0; width: clamp(110px, 16vw, 230px); height: auto; pointer-events: none; user-select: none; opacity: .95; }
-.deco-tr { top: clamp(24px, 5vw, 60px); right: clamp(-30px, -1vw, 0px); }
-.deco-bl { bottom: clamp(24px, 4vw, 50px); left: clamp(-24px, -1vw, 0px); width: clamp(100px, 13vw, 190px); }
-.deco-sm { width: clamp(90px, 11vw, 160px); }
 .events .wrap, .branches .wrap { position: relative; z-index: 1; }
-@media (max-width: 599.98px) { .deco { width: 92px; opacity: .85; } .deco-bl { display: none; } }
 
 /* ── Mosaico de Apoyo a la comunidad: cada foto abre su publicación ── */
 .mosaic {
   margin-top: clamp(40px, 6vw, 72px); display: grid; gap: clamp(8px, 1.2vw, 16px);
   grid-template-columns: 1.05fr 1fr; grid-template-rows: repeat(2, minmax(0, 1fr)); height: clamp(420px, 62vw, 680px);
 }
-.mosaic-tile { position: relative; overflow: hidden; border-radius: 6px; background: var(--olive-2); }
+.mosaic-tile { position: relative; overflow: hidden; border-radius: 3px; background: var(--olive-2); border: 6px solid var(--photo-paper); box-shadow: 0 18px 30px -20px rgba(14, 18, 10, .55); }
 .mosaic-tile.tall { grid-row: span 2; }
 .mosaic-tile a { position: absolute; inset: 0; display: block; color: var(--white); text-decoration: none; }
 .mosaic-tile img { width: 100%; height: 100%; object-fit: cover; transition: transform 1.1s var(--ease), filter .6s var(--ease); }
@@ -381,10 +434,10 @@ ul { padding: 0; list-style: none; }
 }
 .mosaic-cap strong { font: 400 clamp(1.4rem, 2.4vw, 2rem)/1 var(--f-display); letter-spacing: .02em; }
 .mosaic-cap span { font-size: 1rem; line-height: 1.45; color: rgba(255, 255, 255, .88); }
-.mosaic-cap em { margin-top: 6px; font: 400 .75rem/1 var(--f-nav); letter-spacing: .16em; text-transform: uppercase; color: var(--orange); font-style: normal; }
+.mosaic-cap em { margin-top: 6px; font: 400 .75rem/1 var(--f-nav); letter-spacing: .16em; text-transform: uppercase; color: var(--carton); font-style: normal; }
 .mosaic-tile:hover img, .mosaic-tile:focus-within img { transform: scale(1.07); }
 .mosaic-tile:hover .mosaic-cap, .mosaic-tile:focus-within .mosaic-cap { transform: translateY(0); }
-.mosaic-tile a:focus-visible { outline: 3px solid var(--orange); outline-offset: -3px; }
+.mosaic-tile a:focus-visible { outline: 3px solid var(--carton); outline-offset: -3px; }
 /* en pantallas táctiles el texto se ve completo, sin depender de pasar el cursor */
 @media (hover: none) { .mosaic-cap { transform: none; padding-top: 36px; } }
 @media (max-width: 599.98px) { .mosaic { grid-template-columns: 1fr 1fr; height: 128vw; } .mosaic-cap { padding: 30px 10px 10px; } .mosaic-cap strong { font-size: 1.15rem; } .mosaic-cap span { display: none; } }
@@ -396,7 +449,7 @@ button.branch-photo { position: relative; display: block; width: 100%; padding: 
   background: rgba(255, 255, 255, .94); color: var(--ink); font: 400 .8125rem/1 var(--f-nav); letter-spacing: .14em; text-transform: uppercase;
   box-shadow: 0 8px 18px -8px rgba(0, 0, 0, .4); transition: background-color .3s var(--ease), color .3s var(--ease);
 }
-button.branch-photo:hover .branch-photo-cta, button.branch-photo:focus-visible .branch-photo-cta { background: var(--orange); color: var(--ink); }
+button.branch-photo:hover .branch-photo-cta, button.branch-photo:focus-visible .branch-photo-cta { background: var(--carton); color: var(--ink); }
 
 /* ── Galería (ventana encima de la página) ── */
 .gallery-open, .gallery-open body { overflow: hidden; }
@@ -411,7 +464,7 @@ button.branch-photo:hover .branch-photo-cta, button.branch-photo:focus-visible .
 .gallery-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .gallery-title { font: 400 clamp(1.8rem, 4vw, 2.8rem)/1 var(--f-display); letter-spacing: .02em; }
 .gallery .btn-ink { color: var(--white); --b: rgba(255, 255, 255, .5); --fill: var(--white); --fill-ink: var(--ink); }
-.gallery .btn-ink.btn-accent { --b: var(--orange); --fill: var(--orange); --fill-ink: var(--ink); }
+.gallery .btn-ink.btn-accent { --b: var(--carton); --fill: var(--carton); --fill-ink: var(--ink); }
 .gallery-figure { margin: 0; display: grid; gap: 8px; }
 .gallery-figure img { width: 100%; height: min(64svh, 680px); object-fit: cover; border-radius: 8px; animation: gallery-in .5s var(--ease) both; }
 .gallery-figure figcaption { font-size: .9375rem; color: rgba(255, 255, 255, .78); }
@@ -419,7 +472,7 @@ button.branch-photo:hover .branch-photo-cta, button.branch-photo:focus-visible .
 .gallery-count { font: 400 .875rem/1 var(--f-nav); letter-spacing: .14em; text-transform: uppercase; }
 .gallery-thumbs { display: flex; gap: 8px; flex-wrap: wrap; }
 .gallery-thumbs button { padding: 0; border: 2px solid transparent; border-radius: 6px; overflow: hidden; background: none; cursor: pointer; width: 76px; height: 76px; opacity: .6; transition: opacity .3s, border-color .3s; }
-.gallery-thumbs button[aria-current='true'] { border-color: var(--orange); opacity: 1; }
+.gallery-thumbs button[aria-current='true'] { border-color: var(--carton); opacity: 1; }
 .gallery-thumbs img { width: 100%; height: 100%; object-fit: cover; }
 @media (max-width: 599.98px) { .gallery-nav .btn { min-width: 0; padding: 0 18px; } .gallery-figure img { height: 52svh; } }
 
@@ -431,10 +484,10 @@ button.branch-photo:hover .branch-photo-cta, button.branch-photo:focus-visible .
 @media (max-width: 899.98px) { .footer { padding-bottom: 104px; } } /* que el botón de WhatsApp no tape los enlaces legales */
 .footer-legal-links { display: flex; flex-wrap: wrap; gap: 6px 22px; }
 .footer-legal-links a { padding: 6px 0; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: rgba(255, 255, 255, .35); }
-.footer-legal-links a:hover { color: var(--orange); }
+.footer-legal-links a:hover { color: var(--carton); }
 
 /* ════ Páginas legales (aviso de privacidad, términos) ════ */
-.legal { background: var(--paper); padding: 120px 0 clamp(80px, 10vw, 130px); --monitos-color: #6b4a2c; --monitos-alpha: .06; }
+.legal { background: var(--paper); padding: 120px 0 clamp(80px, 10vw, 130px); --monitos-color: var(--olive); --monitos-alpha: .04; }
 .legal-wrap { max-width: calc(760px + 2 * var(--gutter)); }
 .legal-fecha { margin-top: 14px; font: 400 .8125rem/1.4 var(--f-nav); letter-spacing: .14em; text-transform: uppercase; color: var(--ink-2); }
 .legal-doc { color: var(--ink); }
@@ -444,18 +497,18 @@ button.branch-photo:hover .branch-photo-cta, button.branch-photo:focus-visible .
 .legal-doc p { margin-top: 12px; }
 .legal-doc ul { margin-top: 10px; padding-left: 1.2em; list-style: disc; }
 .legal-doc li { margin-top: 4px; }
-.legal-doc li::marker { color: var(--orange); }
+.legal-doc li::marker { color: var(--carton-ink); }
 .legal-doc strong { color: var(--ink); }
-.legal-doc a { color: var(--orange-ink); text-underline-offset: 3px; }
+.legal-doc a { color: var(--carton-ink); text-underline-offset: 3px; }
 /* Dato que falta: a la vista, para que nadie lo pase por alto (nunca se inventa) */
 .pendiente {
-  display: inline; padding: 1px 6px; border-radius: 3px; background: #ffe3a3; color: #5a3b00;
+  display: inline; padding: 1px 6px; border-radius: 3px; background: rgba(196, 160, 116, .16); color: var(--ink);
   font-weight: 700; font-size: .95em; box-decoration-break: clone; -webkit-box-decoration-break: clone;
 }
 .legal .ribbon { margin-top: 0; }
 /* barra de las páginas legales: los enlaces se ven también en celular */
 .nav-links-always { display: flex; gap: 18px; }
-.nav-links a[aria-current='page'] { color: var(--orange); }
+.nav-links a[aria-current='page'] { color: var(--carton); }
 @media (max-width: 899.98px) { .nav:has(.nav-links-always) { justify-content: space-between; } }
 @media (max-width: 559.98px) { .nav:has(.nav-links-always) .btn { display: none; } }
 
@@ -465,29 +518,28 @@ button.branch-photo:hover .branch-photo-cta, button.branch-photo:focus-visible .
 }
 
 /* ── Cerveza artesanal · El Chivo Gruñón: franja corta (logo + una línea + nombres) ── */
-.beer { position: relative; overflow: hidden; background: var(--petrol); color: var(--white); padding: clamp(34px, 5vw, 56px) 0; }
-.beer.monitos { --monitos-color: var(--white); --monitos-alpha: .06; }
+.beer { position: relative; overflow: hidden; color: var(--white); padding: clamp(46px, 6vw, 70px) 0 clamp(34px, 5vw, 56px); }
 .beer .wrap { position: relative; z-index: 1; }
 .beer-row { display: flex; align-items: center; gap: clamp(18px, 4vw, 44px); }
 .beer-logo { flex: none; width: clamp(92px, 14vw, 150px); height: auto; transform: rotate(-4deg); filter: drop-shadow(0 14px 24px rgba(0, 0, 0, .45)); }
-.beer .kicker { color: var(--orange); font-size: clamp(1.3rem, 2.4vw, 1.7rem); }
+.beer .kicker { color: var(--carton); font-size: clamp(1.3rem, 2.4vw, 1.7rem); }
 .beer-title { margin: 2px 0 0; font: 400 clamp(2rem, 4.4vw, 3.4rem)/.95 var(--f-display); letter-spacing: .01em; color: var(--white); }
-.beer-text { margin: 8px 0 0; color: rgba(255, 255, 255, .86); line-height: 1.45; }
-.beer-names { margin: 8px 0 0; font-size: .9375rem; line-height: 1.5; color: rgba(255, 255, 255, .7); }
+.beer-text { margin: 8px 0 0; color: var(--on-dark); line-height: 1.45; }
+.beer-names { margin: 8px 0 0; font-size: .9375rem; line-height: 1.5; color: rgba(255, 253, 248, .62); }
 
 /* ── Reseñas de Google: carrusel compacto ── */
 .reviews { background: var(--paper); padding: clamp(48px, 6vw, 72px) 0; overflow: hidden; }
-.reviews.monitos { --monitos-color: #6b4a2c; --monitos-alpha: .08; }
+.reviews.monitos { --monitos-color: var(--olive); --monitos-alpha: .05; }
 .reviews .wrap { position: relative; z-index: 1; }
 .reviews-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 14px 24px; }
 .reviews-title { margin: 0; font: 400 clamp(1.9rem, 3.4vw, 2.6rem)/1 var(--f-display); letter-spacing: .01em; color: var(--ink); }
 .reviews-scores { display: flex; flex-wrap: wrap; gap: 4px 20px; margin: 8px 0 0; font-size: .95rem; color: var(--ink-2); }
-.reviews-scores strong { color: var(--orange-ink); }
+.reviews-scores strong { color: var(--carton-ink); }
 .reviews-nav { display: flex; gap: 8px; }
 .reviews-track { list-style: none; margin: 20px 0 0; padding: 0 0 6px; display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
 .reviews-track::-webkit-scrollbar { display: none; }
 .review { flex: 0 0 clamp(250px, 30%, 340px); scroll-snap-align: start; display: flex; flex-direction: column; gap: 8px; padding: 16px 18px; background: var(--white); border: 1px solid rgba(30, 36, 23, .1); border-radius: 4px; }
-.review .stars { color: var(--orange); letter-spacing: .1em; font-size: .95rem; }
+.review .stars { color: var(--carton-ink); letter-spacing: .1em; font-size: .95rem; }
 .review blockquote { margin: 0; flex: 1; font-size: 1rem; line-height: 1.5; color: var(--ink); display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
 .review-who { margin: 0; font-size: .875rem; color: var(--ink-2); }
 .review-who strong { color: var(--ink); }
@@ -498,7 +550,7 @@ button.branch-photo:hover .branch-photo-cta, button.branch-photo:focus-visible .
 /* ── Títulos de sección en 3D con sombra suave (pedido del cliente, como «Restaurant Guru») ──
    Capas delgadas semitransparentes que se van aclarando + una sombra difusa: sirve igual
    sobre papel, naranja, olivo o petróleo porque solo oscurece lo que hay detrás. */
-.display, .subdisplay, .reviews-title, .r-cat-word, .branch-name, .beer-title {
+.display, .subdisplay, .reviews-title, .branch-name, .beer-title {
   text-shadow:
     1px 1px 0 rgba(0, 0, 0, .2),
     2px 2px 0 rgba(0, 0, 0, .14),
@@ -510,14 +562,17 @@ button.branch-photo:hover .branch-photo-cta, button.branch-photo:focus-visible .
 .events-head { margin-top: clamp(26px, 4vw, 40px); }
 .events-head .body { margin-top: 8px; }
 .posters { list-style: none; margin: clamp(22px, 3vw, 34px) 0 0; padding: 0; display: grid; gap: clamp(8px, 1.2vw, 14px); grid-template-columns: repeat(auto-fill, minmax(min(150px, 44vw), 1fr)); }
-.posters button { display: block; width: 100%; padding: 0; border: 0; background: var(--white); border-radius: 6px; overflow: hidden; cursor: zoom-in; box-shadow: 0 18px 34px -24px rgba(30, 36, 23, .6); }
+.posters button { display: block; width: 100%; padding: 6px; border: 0; background: var(--photo-paper); border-radius: 3px; overflow: hidden; cursor: zoom-in; box-shadow: 0 18px 30px -20px rgba(14, 18, 10, .55), 0 1px 3px rgba(14, 18, 10, .16); transform: rotate(var(--r, 0deg)); transition: transform .5s var(--ease); }
+.posters li:nth-child(odd) button { --r: -1.5deg; }
+.posters li:nth-child(even) button { --r: 1.2deg; }
+.posters button:hover { --r: 0deg; }
 .posters img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; transition: transform .8s var(--ease); }
 .posters button:hover img, .posters button:focus-visible img { transform: scale(1.05); }
-.posters button:focus-visible { outline: 3px solid var(--orange); outline-offset: 3px; }
+.posters button:focus-visible { outline: 3px solid var(--carton); outline-offset: 3px; }
 
 /* ── Comunidad: las fotos se abren aquí mismo ── */
 .mosaic-tile .mosaic-link { position: absolute; inset: 0; display: block; width: 100%; padding: 0; border: 0; background: none; color: var(--white); text-align: left; cursor: zoom-in; }
-.mosaic-tile .mosaic-link:focus-visible { outline: 3px solid var(--orange); outline-offset: -3px; }
+.mosaic-tile .mosaic-link:focus-visible { outline: 3px solid var(--carton); outline-offset: -3px; }
 
 .nav .btn-sm:hover, .nav .btn-sm:focus-visible { color: var(--ink); }
 
@@ -535,7 +590,7 @@ button.branch-photo:hover .branch-photo-cta, button.branch-photo:focus-visible .
   background: rgba(30, 36, 23, .78); color: #fff; text-decoration: none;
   box-shadow: 0 6px 16px -6px rgba(0, 0, 0, .45); transition: background-color .3s var(--ease), transform .3s var(--ease);
 }
-.float-btn:hover, .float-btn[aria-expanded='true'] { background: var(--orange); transform: scale(1.06); }
+.float-btn:hover, .float-btn[aria-expanded='true'] { background: var(--carton-ink); transform: scale(1.06); }
 .float-btn:focus-visible { outline: 2px solid var(--white); outline-offset: 3px; }
 .ig-menu {
   position: absolute; right: 54px; bottom: 52px; width: min(260px, calc(100vw - 90px)); display: grid; gap: 8px; padding: 12px;
@@ -546,7 +601,7 @@ button.branch-photo:hover .branch-photo-cta, button.branch-photo:focus-visible .
   display: flex; align-items: center; min-height: 46px; padding: 0 14px; border-radius: 4px; font: inherit; font-size: 1rem; text-decoration: none; cursor: pointer;
 }
 .ig-menu a { background: var(--ink); color: var(--white); font-weight: 700; }
-.ig-menu a:hover { background: var(--orange); }
+.ig-menu a:hover { background: var(--carton-ink); }
 .ig-menu button { justify-content: center; border: 1px solid rgba(30, 36, 23, .25); background: none; color: var(--ink); }
 @media (min-width: 900px) { .floats { right: 24px; bottom: 24px; } .float-btn { width: 46px; height: 46px; } }
 
@@ -556,11 +611,11 @@ button.branch-photo:hover .branch-photo-cta, button.branch-photo:focus-visible .
   border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent;
 }
 .nav-burger span { display: block; height: 2px; border-radius: 2px; background: var(--nav-ink-hi); transition: transform .35s var(--ease), opacity .25s; }
-.nav:not([data-tone='paper']) .nav-burger span { box-shadow: 0 1px 6px rgba(0, 0, 0, .25); }
+.nav:not([data-tone='paper']):not([data-tone='carton']) .nav-burger span { box-shadow: 0 1px 6px rgba(0, 0, 0, .25); }
 .nav-burger.is-open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
 .nav-burger.is-open span:nth-child(2) { opacity: 0; }
 .nav-burger.is-open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
-.nav-burger:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; border-radius: 4px; }
+.nav-burger:focus-visible { outline: 2px solid var(--carton); outline-offset: 2px; border-radius: 4px; }
 @media (min-width: 900px) { .nav-burger { display: none; } }
 
 /* El índice: lista vertical sobre vidrio esmerilado con un degradado de malla (deja ver el fondo) */
@@ -568,8 +623,8 @@ button.branch-photo:hover .branch-photo-cta, button.branch-photo:focus-visible .
   position: absolute; top: 60px; right: max(12px, env(safe-area-inset-right)); width: min(250px, calc(100vw - 24px));
   display: flex; flex-direction: column; padding: 8px; border-radius: 14px; overflow: hidden;
   background:
-    radial-gradient(120% 80% at 0% 0%, rgba(240, 112, 30, .34), transparent 60%),
-    radial-gradient(90% 70% at 100% 30%, rgba(15, 52, 60, .42), transparent 65%),
+    radial-gradient(120% 80% at 0% 0%, rgba(196, 160, 116, .34), transparent 60%),
+    radial-gradient(90% 70% at 100% 30%, rgba(59, 71, 48, .45), transparent 65%),
     radial-gradient(100% 80% at 30% 100%, rgba(44, 54, 34, .45), transparent 70%),
     rgba(18, 22, 14, .34);
   -webkit-backdrop-filter: blur(18px) saturate(1.5); backdrop-filter: blur(18px) saturate(1.5);
@@ -600,8 +655,8 @@ button.branch-photo:hover .branch-photo-cta, button.branch-photo:focus-visible .
   border-radius: 20px; text-align: left; text-decoration: none; color: #fff; text-shadow: 0 1px 3px rgba(0, 0, 0, .45);
   /* Vidrio esmerilado con degradado de malla, como el índice: translúcido, deja ver el fondo */
   background:
-    radial-gradient(120% 90% at 0% 0%, rgba(240, 112, 30, .42), transparent 60%),
-    radial-gradient(90% 80% at 100% 20%, rgba(15, 52, 60, .45), transparent 65%),
+    radial-gradient(120% 90% at 0% 0%, rgba(196, 160, 116, .42), transparent 60%),
+    radial-gradient(90% 80% at 100% 20%, rgba(59, 71, 48, .5), transparent 65%),
     radial-gradient(110% 90% at 40% 100%, rgba(44, 54, 34, .5), transparent 70%),
     rgba(255, 255, 255, .08);
   -webkit-backdrop-filter: blur(16px) saturate(1.5); backdrop-filter: blur(16px) saturate(1.5);
@@ -620,3 +675,160 @@ button.branch-photo:hover .branch-photo-cta, button.branch-photo:focus-visible .
   margin-top: 22px; min-height: 44px; padding: 0 22px; border: 1px solid rgba(255, 255, 255, .45); border-radius: 4px;
   background: none; color: #fff; font: 400 .8125rem/1 var(--f-nav); letter-spacing: .16em; text-transform: uppercase; cursor: pointer;
 }
+
+/* ════ Secciones (30-nov-2026, tres colores): olivo y crema alternados, pie en olivo más oscuro ════
+  .olivo         sección olivo con monitos en crema tenue
+  .tear          orilla de papel rasgado arriba de la sección: el papel de la sección anterior
+                 «cuelga» sobre esta. .tear-paper / .tear-olivo dicen de qué era la anterior.
+*/
+.olivo { background: var(--olive); color: var(--white); }
+.olivo.monitos { --monitos-color: var(--paper); --monitos-alpha: .05; }
+/* Secciones olivo: títulos en crema, acentos en
+   cartón; las tarjetas de sucursal siguen siendo de papel con tinta oscura */
+.olivo .display, .olivo .subdisplay { color: var(--white); }
+.olivo .kicker { color: var(--carton); }
+.olivo .body { color: var(--on-dark); }
+.olivo .branch .body { color: var(--ink-2); }
+.tear { position: relative; }
+.tear::after {
+  content: ''; position: absolute; z-index: 3; left: 0; right: 0; top: -1px; height: 28px; pointer-events: none;
+  background: var(--tear-bg);
+  -webkit-mask: url('../assets/menu/rasgado.svg') 0 0 / 640px 28px repeat-x;
+          mask: url('../assets/menu/rasgado.svg') 0 0 / 640px 28px repeat-x;
+}
+.tear-paper { --tear-bg: var(--paper); }
+.tear-olivo { --tear-bg: var(--olive); }
+.tear-carton { --tear-bg: var(--carton-tex); } /* después de Postres (cartón) */
+
+/* ════ Carpeta con pestañas (30-nov-2026, pedido del cliente: la página era muy larga) ════
+  Cerveza, Novedades, Comunidad, Reseñas y Sucursales: una a la vez, con pestañas de palabras.
+  Fondo fijo como pizzeriasei.com: el cartón y los monitos no se mueven al bajar; encima, un
+  velo que cambia de tono con cada pestaña (.is-olive / .is-paper / .is-carton).
+  El fondo es una capa `position: fixed` recortada por la sección (clip-path), porque
+  `background-attachment: fixed` no funciona en iPhone.
+*/
+.folder {
+  position: relative; clip-path: inset(0); padding: clamp(64px, 9vw, 110px) 0 clamp(70px, 9vw, 110px);
+  --wash: rgba(44, 54, 34, .93); --fm-color: var(--paper); --fm-alpha: .07;
+  --tab-ink: var(--white); --tab-line: rgba(255, 253, 248, .28);
+  transition: color .8s var(--ease);
+}
+.folder.is-paper { --wash: rgba(247, 241, 232, .9); --fm-color: var(--olive); --fm-alpha: .07; --tab-ink: var(--ink); --tab-line: rgba(30, 36, 23, .2); }
+.folder.is-carton { --wash: rgba(196, 160, 116, .12); --fm-color: var(--olive); --fm-alpha: .2; --tab-ink: var(--ink); --tab-line: rgba(30, 36, 23, .28); }
+.folder-bg { position: fixed; inset: 0; z-index: -1; pointer-events: none; background: var(--carton-tex); }
+.folder-bg::before, .folder-bg::after { content: ''; position: absolute; inset: 0; transition: background-color .9s var(--ease), opacity .9s var(--ease); }
+.folder-bg::before { background-color: var(--wash); }
+.folder-bg::after {
+  background-color: var(--fm-color); opacity: var(--fm-alpha);
+  -webkit-mask: url('../assets/menu/monitos.webp') 0 0 / min(900px, 120vw) auto repeat;
+          mask: url('../assets/menu/monitos.webp') 0 0 / min(900px, 120vw) auto repeat;
+}
+/* la orilla rasgada de arriba: el pie no lleva la suya (el fondo de la carpeta cambia de tono) */
+/* Pie: como el fondo de la carpeta cambia de tono, el papel rasgado lo pone el pie (verde más oscuro)
+   hacia arriba, y así la orilla siempre se ve rasgada y no recta, sea cual sea la pestaña abierta. */
+main:has(.folder) + .footer.tear::after {
+  top: -27px; height: 28px; background: var(--ink); transform: scaleY(-1);
+}
+
+.folder-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 20px; }
+.folder .kicker { color: var(--carton-ink); }
+.folder.is-olive .kicker { color: var(--carton); }
+.folder.is-carton .kicker { color: var(--ink); }
+.folder-hint { font-size: .9375rem; color: var(--tab-ink); opacity: .75; transition: color .8s var(--ease); }
+
+/* Pestañas: como las de una carpeta de archivo, con palabras grandes; la abierta se une a la hoja */
+.folder-tabs-bar { position: relative; z-index: 2; margin-top: 14px; }
+.folder-tabs { display: flex; gap: 6px; border-bottom: 2px solid var(--carton); }
+.folder-tab {
+  position: relative; flex: 1 1 0; min-height: 56px; padding: 0 14px; margin-bottom: -2px; cursor: pointer;
+  border: 2px solid var(--tab-line); border-bottom: 0; border-radius: 12px 12px 0 0;
+  background: rgba(196, 160, 116, .18); color: var(--tab-ink);
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  font: 400 clamp(1.25rem, 2vw, 1.6rem)/1 var(--f-display); letter-spacing: .05em;
+  transition: background-color .35s var(--ease), color .35s var(--ease), transform .35s var(--ease), border-color .35s;
+}
+.folder-tab:hover { background: rgba(196, 160, 116, .4); transform: translateY(-3px); }
+.folder-tab[aria-selected='true'] {
+  background: var(--carton-tex); color: var(--ink); border-color: var(--carton); transform: translateY(-6px);
+  box-shadow: 0 -8px 18px -10px rgba(14, 18, 10, .5);
+}
+.folder-tab[aria-selected='true']::after { /* une la pestaña abierta con la línea de abajo */
+  content: ''; position: absolute; left: 0; right: 0; bottom: -8px; height: 10px; background: var(--carton);
+}
+.folder-tab:focus-visible { outline: 3px solid var(--tab-ink); outline-offset: 2px; }
+@media (max-width: 899.98px) {
+  /* celular: dos filas, sin deslizar de lado */
+  .folder-tabs { display: grid; grid-template-columns: repeat(6, 1fr); border-bottom: 0; gap: 8px; }
+  .folder-tab { grid-column: span 2; min-height: 54px; padding: 0 6px; margin: 0; border-bottom: 2px solid var(--tab-line); border-radius: 10px; font-size: clamp(1.05rem, 4.6vw, 1.4rem); }
+  .folder-tab:nth-child(n + 4) { grid-column: span 3; }
+  .folder-tab[aria-selected='true'] { transform: none; }
+  .folder-tab[aria-selected='true']::after { display: none; }
+}
+
+/* La hoja de cada pestaña: entra suave al cambiar; las secciones no pintan fondo propio */
+.folder-panel { padding-top: clamp(36px, 5vw, 60px); animation: panel-in .7s var(--ease) both; }
+@keyframes panel-in { from { opacity: 0; transform: translateY(26px); } to { opacity: 1; transform: none; } }
+.folder .events, .folder .reviews, .folder .beer, .folder .community, .folder .branches { background: none; padding: 0; overflow: visible; }
+.folder .beer { padding: clamp(10px, 3vw, 40px) 0; }
+.folder .branch-grid { margin-top: clamp(24px, 4vw, 44px); }
+.folder .ribbon-lg { --h: clamp(62px, 7vw, 96px); }
+.folder-next { display: flex; justify-content: flex-end; margin-top: clamp(36px, 5vw, 56px); }
+.folder .folder-next-btn { color: var(--tab-ink); --b: var(--carton); --fill: var(--carton); --fill-ink: var(--ink); }
+
+/* Fotos que flotan (como en la referencia): vaivén lento, cada una a su ritmo y a desnivel */
+@keyframes bob { 0%, 100% { translate: 0 0; } 50% { translate: 0 -9px; } }
+.folder .posters li, .folder .mosaic-tile, .folder .beer-logo, .folder .branch {
+  animation: bob var(--bob, 6s) ease-in-out var(--bob-d, 0s) infinite;
+}
+.folder .posters li:nth-child(3n + 1) { --bob: 6.4s; }
+.folder .posters li:nth-child(3n + 2) { --bob: 7.6s; --bob-d: -2.1s; }
+.folder .posters li:nth-child(3n) { --bob: 5.6s; --bob-d: -3.8s; }
+.folder .mosaic-tile:nth-child(2) { --bob: 7.2s; --bob-d: -2.6s; }
+.folder .mosaic-tile:nth-child(3) { --bob: 5.8s; --bob-d: -4s; }
+.folder .beer-logo { --bob: 5s; }
+.folder .branch { --bob: 8s; translate: 0 0; }
+.folder .branch:nth-child(2) { --bob-d: -3.5s; }
+@media (min-width: 600px) { .folder .posters li:nth-child(even) { margin-top: 26px; } }
+@media (prefers-reduced-motion: reduce) {
+  .folder .posters li, .folder .mosaic-tile, .folder .beer-logo, .folder .branch, .folder-panel { animation: none; }
+}
+
+/* ════ Fotos que levitan, sin marco ni cinta (30-nov-2026, pedido del cliente, como pizzeriasei.com) ════
+   El «marco» lo hace la sombra: un filo muy tenue alrededor y una sombra amplia abajo. Las fotos
+   suben y bajan despacio (`translate`, para no chocar con el giro ni con lo que mueve el scroll). */
+:root {
+  --levita: 0 0 0 1px rgba(14, 18, 10, .05), 0 3px 8px rgba(14, 18, 10, .16), 0 34px 54px -22px rgba(14, 18, 10, .62);
+  --levita-alto: 0 0 0 1px rgba(14, 18, 10, .05), 0 4px 10px rgba(14, 18, 10, .14), 0 52px 70px -26px rgba(14, 18, 10, .55);
+}
+/* Escena: fotos de Nosotros y carruseles de platillos */
+.sq { --fr: 0px; }
+.sq::after, .r-card::before { display: none; }
+.sq-in { background: none; border-radius: 4px; box-shadow: var(--levita); }
+.r-card { padding: 0; background: none; border-radius: 4px; box-shadow: var(--levita); overflow: hidden; }
+.r-card img { border-radius: 4px; }
+.r-card:hover { box-shadow: var(--levita-alto); }
+.r-card, .sq:not(.sq-terraza):not(.sq-mesa) .sq-in { animation: bob var(--bob, 6.5s) ease-in-out var(--bob-d, 0s) infinite; }
+.r-card:nth-child(3n + 2) { --bob: 7.4s; --bob-d: -2.4s; }
+.r-card:nth-child(3n) { --bob: 5.8s; --bob-d: -4.1s; }
+.sq:nth-of-type(2n) .sq-in { --bob: 7.2s; --bob-d: -3s; }
+.sq:nth-of-type(3n) .sq-in { --bob: 5.6s; --bob-d: -1.6s; }
+/* Carpeta: carteles y fotos de Comunidad, igual sin marco */
+.posters button { padding: 0; background: none; border-radius: 4px; box-shadow: var(--levita); }
+.posters button:hover { box-shadow: var(--levita-alto); }
+.mosaic-tile { border: 0; border-radius: 4px; box-shadow: var(--levita); }
+@media (prefers-reduced-motion: reduce) { .r-card, .sq .sq-in { animation: none; } }
+
+/* ── Flechas del carrusel (30-nov-2026): en la última foto, «avanzar» apunta hacia abajo y lleva a la
+   siguiente categoría; en la primera, «regresar» apunta hacia arriba. Nunca quedan desactivadas. ── */
+.r-swipe-btn svg { transition: rotate .35s var(--ease); }
+.r-swipe-btn.is-down svg, .r-swipe-btn.is-up svg { rotate: 90deg; }
+.r-swipe-btn.is-down { background: var(--carton-ink); animation: nudge-down 1.8s ease-in-out infinite; }
+@keyframes nudge-down { 0%, 100% { translate: 0 0; } 50% { translate: 0 4px; } }
+.r-swipe.is-single .r-swipe-mid { display: none; }
+@media (prefers-reduced-motion: reduce) { .r-swipe-btn.is-down { animation: none; } }
+
+
+
+/* ── Portada: fotos del lugar que cambian cada 3 s con un fundido (HeroSlides en Reel.tsx) ── */
+.sq-terraza .hero-slide { opacity: 0; transition: opacity 1.2s ease; }
+.sq-terraza .hero-slide.is-on { opacity: 1; }

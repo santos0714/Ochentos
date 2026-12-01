@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react';
 import { O } from './assets';
-import { start } from './scenes';
+import { start, scrollToEl } from './scenes';
 import { Reel } from './Reel';
 import { Gallery, useGallery, type GalleryPhoto } from './Gallery';
 import { SiteFooter, FloatingButtons, menuHref } from './Shared';
@@ -12,14 +12,6 @@ import chivo from '../assets/menu/chivo-grunon.webp';
 
 const SA = BRANCHES['san-antonio'];
 
-/** Ilustraciones de la carta impresa (entregadas por el restaurante). */
-const ilu = import.meta.glob('../assets/menu/ilustraciones/*.webp', { eager: true, import: 'default' }) as Record<string, string>;
-const ILU = {
-  rebanada: ilu['../assets/menu/ilustraciones/rebanada.webp'],
-  ramita: ilu['../assets/menu/ilustraciones/ramita.webp'],
-  quesos: ilu['../assets/menu/ilustraciones/quesos-salami.webp'],
-  quesoHojas: ilu['../assets/menu/ilustraciones/queso-hojas.webp'],
-};
 
 /** Apoyo a la comunidad: imágenes y textos de sus publicaciones de Instagram (nov 2026). Se ven aquí mismo, en la galería. */
 const com = import.meta.glob('../assets/comunidad/*.jpg', { eager: true, import: 'default' }) as Record<string, string>;
@@ -94,15 +86,52 @@ const FOTOS_CH: GalleryPhoto[] = [
   { src: O.centro, alt: HERO_PHOTO_CENTRO.alt, pos: HERO_PHOTO_CENTRO.position },
 ];
 
+/**
+ * Pestañas de la carpeta, en el orden que pidió el cliente (30-nov-2026: Comunidad, Sucursales, Novedades, Cerveza, Reseñas). `tone` es el tono del fondo fijo
+ * (y de la barra de arriba) mientras esa pestaña está abierta: olivo, crema (paper) o cartón.
+ */
+const CARPETA = [
+  { id: 'comunidad', label: 'Comunidad', tone: 'olive' },
+  { id: 'sucursales', label: 'Sucursales', tone: 'carton' },
+  { id: 'novedades', label: 'Novedades', tone: 'paper' },
+  { id: 'cerveza', label: 'Cerveza', tone: 'olive' },
+  { id: 'resenas', label: 'Reseñas', tone: 'paper' },
+] as const;
+type TabId = (typeof CARPETA)[number]['id'];
+const isTab = (id: string): id is TabId => CARPETA.some((c) => c.id === id);
+
 /** Índice de la página: barra en computadora y botón «Secciones» en celular. */
 const SECCIONES = [
-  ['#top', 'Inicio'], ['#nosotros', 'Nosotros'], ['#platillos', 'Platillos'], ['#cerveza', 'Cerveza'],
-  ['#novedades', 'Novedades'], ['#comunidad', 'Comunidad'], ['#resenas', 'Reseñas'], ['#sucursales', 'Sucursales'],
+  ['#top', 'Inicio'], ['#nosotros', 'Nosotros'], ['#platillos', 'Platillos'],
+  ...CARPETA.map((c) => [`#${c.id}`, c.label] as const),
 ] as const;
 
 export function App() {
   useEffect(() => start(), []);
   const gallery = useGallery();
+  // Carpeta: pestaña abierta (las secciones de la carpeta se abren desde el índice también)
+  const [tab, setTab] = useState<TabId>(() => { const h = location.hash.slice(1); return isTab(h) ? h : 'comunidad'; });
+  const tabIdx = CARPETA.findIndex((c) => c.id === tab);
+  const folderRef = useRef<HTMLElement>(null);
+  /** Abre una pestaña; si la carpeta quedó arriba (fuera de vista), sube a su inicio para leerla desde el principio. */
+  const openTab = (id: TabId, focus = false) => {
+    setTab(id);
+    const f = folderRef.current;
+    if (f && f.getBoundingClientRect().top < 0) scrollToEl(f);
+    if (focus) requestAnimationFrame(() => document.getElementById(`tab-${id}`)?.focus({ preventScroll: true }));
+  };
+  // Flechas ← → entre pestañas (teclado)
+  const onTabKey = (e: ReactKeyboardEvent, i: number) => {
+    const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+    if (!d) return;
+    e.preventDefault();
+    const next = CARPETA[(i + d + CARPETA.length) % CARPETA.length].id;
+    setTab(next);
+    document.getElementById(`tab-${next}`)?.focus();
+  };
+  /** Enlace del índice: las secciones de la carpeta llevan a la carpeta con esa pestaña abierta. */
+  const navHref = (h: string) => (isTab(h.slice(1)) ? '#carpeta' : h);
+  const navClick = (h: string) => { const id = h.slice(1); if (isTab(id)) setTab(id); };
   const [indice, setIndice] = useState(false);
   const [picker, setPicker] = useState(false);
   const navRef = useRef<HTMLElement>(null);
@@ -135,7 +164,7 @@ export function App() {
         <img className="intro-logo" src={O.logoAmbas} alt="" width={1600} height={378} />
       </div>
 
-      <a href="#sucursales" className="skip">Saltar a los menús</a>
+      <a href="#carpeta" className="skip" onClick={() => setTab('sucursales')}>Saltar a los menús</a>
 
       {/* Botón fijo de WhatsApp (abajo a la derecha): abre el chat con un mensaje ya escrito */}
       {/* Instagram y WhatsApp: pequeños, en columna; aparecen después de la portada */}
@@ -144,7 +173,7 @@ export function App() {
       {/* Sin logotipo arriba (pedido del cliente): el nombre va grande en la portada y el logotipo en el pie */}
       <header className="nav" ref={navRef}>
         <nav className="nav-links" aria-label="Secciones">
-          {SECCIONES.map(([h, t]) => <a key={h} href={h}>{t}</a>)}
+          {SECCIONES.map(([h, t]) => <a key={h} href={navHref(h)} onClick={() => navClick(h)}>{t}</a>)}
         </nav>
         {/* Celular: solo las tres líneas (discreto); abre el índice en forma de lista */}
         <button type="button" className={`nav-burger${indice ? ' is-open' : ''}`} aria-expanded={indice} aria-controls="indice"
@@ -153,7 +182,7 @@ export function App() {
         </button>
         {indice && (
           <nav id="indice" className="nav-index" aria-label="Secciones de la página">
-            {SECCIONES.map(([h, t]) => <a key={h} href={h} onClick={() => setIndice(false)}>{t}</a>)}
+            {SECCIONES.map(([h, t]) => <a key={h} href={navHref(h)} onClick={() => { navClick(h); setIndice(false); }}>{t}</a>)}
           </nav>
         )}
       </header>
@@ -161,8 +190,36 @@ export function App() {
       <main>
         <Reel onMenu={() => setPicker(true)} />
 
-        {/* ── Cerveza artesanal: El Chivo Gruñón, cervecería hermana de Ochentos (franja corta) ── */}
-        <section id="cerveza" className="beer monitos" aria-labelledby="beer-title">
+        {/*
+          ── Carpeta con pestañas (30-nov-2026, pedido del cliente: la página era muy larga) ──
+          Cerveza, Novedades, Comunidad, Reseñas y Sucursales ya no van una tras otra: se ve una a la vez.
+          El fondo (cartón + monitos) queda fijo y solo cambia de tono con cada pestaña (olivo, crema, cartón).
+        */}
+        <section id="carpeta" ref={folderRef} className={`folder tear tear-carton is-${CARPETA[tabIdx].tone}`}
+          data-tone={CARPETA[tabIdx].tone} aria-label="Más de Ochentos">
+          <div className="folder-bg" aria-hidden="true" />
+          <div className="wrap folder-head">
+            <p className="kicker">Más de Ochentos</p>
+            <p className="folder-hint">Toca una pestaña para ver cada sección.</p>
+          </div>
+          <div className="folder-tabs-bar">
+            <div className="wrap">
+              <div className="folder-tabs" role="tablist" aria-label="Secciones">
+                {CARPETA.map((c, i) => (
+                  <button key={c.id} type="button" role="tab" id={`tab-${c.id}`} aria-controls={`panel-${c.id}`}
+                    aria-selected={i === tabIdx} tabIndex={i === tabIdx ? 0 : -1}
+                    className="folder-tab" onClick={() => openTab(c.id)} onKeyDown={(e) => onTabKey(e, i)}>
+                    {c.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          <div key={tab} id={`panel-${tab}`} role="tabpanel" aria-labelledby={`tab-${tab}`} className="folder-panel">
+
+        {tab === 'cerveza' && (
+        <div className="beer">
           <div className="wrap beer-row">
             <img className="beer-logo" src={chivo} width={730} height={897} loading="lazy"
               alt="El Chivo Gruñón · Terco por calidad · Cerveza artesanal, San Antonio de las Minas" />
@@ -173,13 +230,12 @@ export function App() {
               <p className="beer-names">{CERVEZAS.join(' · ')}</p>
             </div>
           </div>
-        </section>
+        </div>
+        )}
 
         {/* ── Novedades (con la cartelera musical) ── */}
-        <section id="novedades" className="events monitos" aria-labelledby="events-title">
-          {/* Ilustraciones de la carta impresa que flotan al hacer scroll */}
-          <img className="deco deco-tr" src={ILU.rebanada} alt="" aria-hidden="true" loading="lazy" />
-          <img className="deco deco-bl" src={ILU.ramita} alt="" aria-hidden="true" loading="lazy" />
+        {tab === 'novedades' && (
+        <div className="events">
           <div className="wrap">
             <h2 id="events-title" className="ribbon ribbon-lg"><span>Novedades</span></h2>
             <div id="musica" className="events-head">
@@ -198,11 +254,12 @@ export function App() {
               ))}
             </ul>
           </div>
-        </section>
+        </div>
+        )}
 
         {/* ── Apoyo a la comunidad ── (solo lo que dice la carta; detalles pendientes con el restaurante) */}
-        <section id="comunidad" className="community monitos" aria-labelledby="community-title">
-          <img className="deco deco-tr deco-sm" src={ILU.ramita} alt="" aria-hidden="true" loading="lazy" />
+        {tab === 'comunidad' && (
+        <div className="community">
           <div className="wrap community-grid">
             <div>
               <p className="ribbon"><span>Apoyo a la comunidad</span></p>
@@ -233,10 +290,12 @@ export function App() {
               ))}
             </ul>
           </div>
-        </section>
+        </div>
+        )}
 
         {/* ── Reseñas de Google: carrusel compacto e invitación a dejar una reseña ── */}
-        <section id="resenas" className="reviews monitos" aria-labelledby="reviews-title">
+        {tab === 'resenas' && (
+        <div className="reviews">
           <div className="wrap">
             <div className="reviews-head">
               <div>
@@ -269,12 +328,12 @@ export function App() {
               </div>
             </div>
           </div>
-        </section>
+        </div>
+        )}
 
         {/* ── Sucursales ── */}
-        <section id="sucursales" className="branches" aria-labelledby="branches-title">
-          <img className="deco deco-tr deco-sm" src={ILU.quesos} alt="" aria-hidden="true" loading="lazy" />
-          <img className="deco deco-bl" src={ILU.quesoHojas} alt="" aria-hidden="true" loading="lazy" />
+        {tab === 'sucursales' && (
+        <div className="branches">
           <div className="wrap">
             <p className="ribbon"><span>Fotos del lugar</span></p>
             <h2 id="branches-title" className="display js-rise">Elige tu sucursal</h2>
@@ -317,6 +376,18 @@ export function App() {
                 </div>
               </article>
             </div>
+          </div>
+        </div>
+        )}
+
+            {/* Al final de cada pestaña: pasar a la siguiente sin tener que subir */}
+            {tabIdx < CARPETA.length - 1 && (
+              <div className="wrap folder-next">
+                <button type="button" className="btn btn-sm folder-next-btn" onClick={() => openTab(CARPETA[tabIdx + 1].id, true)}>
+                  Siguiente: {CARPETA[tabIdx + 1].label} →
+                </button>
+              </div>
+            )}
           </div>
         </section>
 
