@@ -153,7 +153,8 @@ function initReel(desktop: boolean, reduced: boolean) {
   // tramo de scroll de cada categoría: una foto 0.9 pantallas; un carrusel, según sus fotos
   const wins = decks.map((d) => { const n = d.querySelectorAll('.r-card').length; return n > 1 ? 0.4 + 0.4 * n : 0.9; });
   const starts = wins.map((_, i) => CAT_START + wins.slice(0, i).reduce((s, w) => s + w, 0));
-  TOTAL = starts[starts.length - 1] + wins[wins.length - 1] + 0.2;
+  // en celular no hay carruseles (lista de categorías, Platillos.tsx): la escena termina poco después
+  TOTAL = decks.length ? starts[starts.length - 1] + wins[wins.length - 1] + 0.2 : CAT_START + 0.9;
 
   const W = () => stage.clientWidth;
   const H = () => stage.clientHeight;
@@ -232,10 +233,12 @@ function initReel(desktop: boolean, reduced: boolean) {
       // después de la escena: el tono de la sección que queda detrás de la barra
       for (const sec of qa('section[data-tone], footer[data-tone]')) if (sec.getBoundingClientRect().top <= NAV_H) tone = sec.dataset.tone!;
     }
+    else if (!decks.length) { if (tl.time() >= 4.5) tone = 'carton'; }
     else starts.forEach((s, i) => { if (tl.time() >= s - 0.05) tone = TONES[i] ?? 'olive'; });
     if (nav.dataset.tone !== tone) nav.dataset.tone = tone;
   };
   addEventListener('scroll', setTone, { passive: true });
+  let updateSwipe = () => {};
   tl.eventCallback('onUpdate', () => {
     gsap.set(fill, { scaleY: tl.progress() });
     setTone();
@@ -290,6 +293,14 @@ function initReel(desktop: boolean, reduced: boolean) {
     .to(q('.sq-in', mesa), { borderRadius: 3, duration: 0.4 }, 4.45)
     .to(mesa, { autoAlpha: 0, scale: 0.9, duration: 0.25 }, 4.75)
     .to('.r-menu', { autoAlpha: 1, duration: 0.3 }, 4.75);
+  if (!decks.length) {
+    // celular: la lista de categorías va sobre cartón con los monitos, como Pizzas en la computadora
+    const [monColor, monAlpha] = CAT_MONITOS[0];
+    tl.to('.r-carton', { autoAlpha: 1, duration: 0.3 }, 4.5)
+      .to('.r-monitos', { backgroundColor: monColor, opacity: monAlpha, duration: 0.3 }, 4.5)
+      .to(stage, { backgroundColor: () => catBg[0], duration: 0.3 }, 4.5)
+      .from('.r-pick li', { opacity: 0, y: 30, duration: 0.3, stagger: 0.06, ease: 'power2.out' }, 4.8);
+  }
   words.forEach((w, i) => {
     const t = starts[i], win = wins[i], deck = decks[i], last = i === words.length - 1;
     const n = deck.querySelectorAll('.r-card').length;
@@ -326,6 +337,7 @@ function initReel(desktop: boolean, reduced: boolean) {
 
   // ── Carrusel: contador «3 de 7», barra horizontal y botones Anterior / Siguiente ──
   const swipe = q('.r-swipe', stage);
+  if (!swipe) return; // celular: sin carrusel en la escena
   const count = q('.r-swipe-count', swipe);
   const sFill = q('.r-swipe-track i', swipe);
   const [prev, next] = qa<HTMLButtonElement>('.r-swipe-btn', swipe);
@@ -352,7 +364,7 @@ function initReel(desktop: boolean, reduced: boolean) {
   // 30-nov-2026 (pedido del cliente, para personas mayores): las flechas nunca se quedan «muertas».
   // En la última foto, la flecha de avanzar apunta hacia abajo y lleva a la siguiente categoría
   // (y después de Postres, a la carpeta de abajo); en la primera, la de regresar apunta hacia arriba.
-  function updateSwipe() {
+  updateSwipe = () => {
     const c = current();
     swipe.classList.toggle('is-on', !!c);
     if (!c) return;
@@ -368,7 +380,7 @@ function initReel(desktop: boolean, reduced: boolean) {
     const nextWord = words4[c.i + 1];
     next.setAttribute('aria-label', !atEnd ? 'Foto siguiente' : nextWord ? `Bajar a ${nextWord}` : 'Seguir bajando');
     prev.setAttribute('aria-label', !atStart ? 'Foto anterior' : c.i > 0 ? `Subir a ${words4[c.i - 1]}` : 'Subir');
-  }
+  };
   updateSwipe();
   const goTo = (time: number) => {
     const st = reelST!;

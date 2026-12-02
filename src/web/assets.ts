@@ -4,6 +4,10 @@ import terraza1600 from '../assets/terraza-1600.webp';
 import pizzas700 from '../assets/pizzas-700.webp';
 import pizzas1200 from '../assets/pizzas-1200.webp';
 import centro765 from '../assets/centro-765.webp';
+// Foto de Restaurant Guru (1-dic-2026): la pizza Tres Quesos en alta resolución que entregó el restaurante
+// (antes era la de ochentos.com, que se veía de baja calidad a pantalla completa)
+import guru900 from '../assets/pizza-guru-900.jpg';
+import guru1600 from '../assets/pizza-guru-1600.jpg';
 import logo from '../assets/logo-wordmark.png';
 import logoBlanco from '../assets/logo-blanco.png';
 // Logotipo con las dos sucursales (Centro Histórico y San Antonio de las Minas), en blanco: la web es de ambas
@@ -34,6 +38,8 @@ export const O = {
   terrazaSet: `${terraza900} 900w, ${terraza1600} 1600w`,
   mesa: pizzas1200,
   mesaSet: `${pizzas700} 700w, ${pizzas1200} 1200w`,
+  guru: guru1600,
+  guruSet: `${guru900} 900w, ${guru1600} 1600w`,
   centro: centro765,
   pizzaQueso,
   pizzaSalami,

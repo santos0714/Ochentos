@@ -1,9 +1,9 @@
-import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { O } from './assets';
-import { start, scrollToEl } from './scenes';
+import { start } from './scenes';
 import { Reel } from './Reel';
 import { Gallery, useGallery, type GalleryPhoto } from './Gallery';
-import { SiteFooter, FloatingButtons, menuHref } from './Shared';
+import { SiteFooter, FloatingButtons } from './Shared';
 import { MenuPicker } from './MenuPicker';
 import { BRAND } from '../config/brand';
 import { BRANCHES } from '../config/branches';
@@ -90,45 +90,34 @@ const FOTOS_CH: GalleryPhoto[] = [
  * Pestañas de la carpeta, en el orden que pidió el cliente (30-nov-2026: Comunidad, Sucursales, Novedades, Cerveza, Reseñas). `tone` es el tono del fondo fijo
  * (y de la barra de arriba) mientras esa pestaña está abierta: olivo, crema (paper) o cartón.
  */
+/* 1-dic-2026 (cliente): sin pestañas. Debajo de la escena solo se ve Comunidad (que ahora incluye la
+   cerveza de El Chivo Gruñón); Sucursales, Novedades y Reseñas se abren únicamente desde el índice
+   (las tres líneas en celular, la barra en computadora) y ocupan ese mismo lugar. */
 const CARPETA = [
   { id: 'comunidad', label: 'Comunidad', tone: 'olive' },
   { id: 'sucursales', label: 'Sucursales', tone: 'carton' },
   { id: 'novedades', label: 'Novedades', tone: 'paper' },
-  { id: 'cerveza', label: 'Cerveza', tone: 'olive' },
-  { id: 'resenas', label: 'Reseñas', tone: 'paper' },
 ] as const;
 type TabId = (typeof CARPETA)[number]['id'];
 const isTab = (id: string): id is TabId => CARPETA.some((c) => c.id === id);
+/** Enlaces viejos: #cerveza lleva a Comunidad y #resenas a Sucursales (donde ahora están). */
+const tabFromHash = (h: string): TabId | null => (h === 'cerveza' ? 'comunidad' : h === 'resenas' ? 'sucursales' : isTab(h) ? h : null);
 
 /** Índice de la página: barra en computadora y botón «Secciones» en celular. */
+/* 1-dic-2026 (cliente): solo Inicio, Platillos, Sucursales, Comunidad y Novedades (sin Nosotros ni Reseñas;
+   las reseñas ahora van dentro de Sucursales). */
 const SECCIONES = [
-  ['#top', 'Inicio'], ['#nosotros', 'Nosotros'], ['#platillos', 'Platillos'],
-  ...CARPETA.map((c) => [`#${c.id}`, c.label] as const),
+  ['#top', 'Inicio'], ['#platillos', 'Platillos'],
+  ['#sucursales', 'Sucursales'], ['#comunidad', 'Comunidad'], ['#novedades', 'Novedades'],
 ] as const;
 
 export function App() {
   useEffect(() => start(), []);
   const gallery = useGallery();
   // Carpeta: pestaña abierta (las secciones de la carpeta se abren desde el índice también)
-  const [tab, setTab] = useState<TabId>(() => { const h = location.hash.slice(1); return isTab(h) ? h : 'comunidad'; });
+  const [tab, setTab] = useState<TabId>(() => tabFromHash(location.hash.slice(1)) ?? 'comunidad');
   const tabIdx = CARPETA.findIndex((c) => c.id === tab);
   const folderRef = useRef<HTMLElement>(null);
-  /** Abre una pestaña; si la carpeta quedó arriba (fuera de vista), sube a su inicio para leerla desde el principio. */
-  const openTab = (id: TabId, focus = false) => {
-    setTab(id);
-    const f = folderRef.current;
-    if (f && f.getBoundingClientRect().top < 0) scrollToEl(f);
-    if (focus) requestAnimationFrame(() => document.getElementById(`tab-${id}`)?.focus({ preventScroll: true }));
-  };
-  // Flechas ← → entre pestañas (teclado)
-  const onTabKey = (e: ReactKeyboardEvent, i: number) => {
-    const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
-    if (!d) return;
-    e.preventDefault();
-    const next = CARPETA[(i + d + CARPETA.length) % CARPETA.length].id;
-    setTab(next);
-    document.getElementById(`tab-${next}`)?.focus();
-  };
   /** Enlace del índice: las secciones de la carpeta llevan a la carpeta con esa pestaña abierta. */
   const navHref = (h: string) => (isTab(h.slice(1)) ? '#carpeta' : h);
   const navClick = (h: string) => { const id = h.slice(1); if (isTab(id)) setTab(id); };
@@ -198,40 +187,7 @@ export function App() {
         <section id="carpeta" ref={folderRef} className={`folder tear tear-carton is-${CARPETA[tabIdx].tone}`}
           data-tone={CARPETA[tabIdx].tone} aria-label="Más de Ochentos">
           <div className="folder-bg" aria-hidden="true" />
-          <div className="wrap folder-head">
-            <p className="kicker">Más de Ochentos</p>
-            <p className="folder-hint">Toca una pestaña para ver cada sección.</p>
-          </div>
-          <div className="folder-tabs-bar">
-            <div className="wrap">
-              <div className="folder-tabs" role="tablist" aria-label="Secciones">
-                {CARPETA.map((c, i) => (
-                  <button key={c.id} type="button" role="tab" id={`tab-${c.id}`} aria-controls={`panel-${c.id}`}
-                    aria-selected={i === tabIdx} tabIndex={i === tabIdx ? 0 : -1}
-                    className="folder-tab" onClick={() => openTab(c.id)} onKeyDown={(e) => onTabKey(e, i)}>
-                    {c.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-          </div>
-
-          <div key={tab} id={`panel-${tab}`} role="tabpanel" aria-labelledby={`tab-${tab}`} className="folder-panel">
-
-        {tab === 'cerveza' && (
-        <div className="beer">
-          <div className="wrap beer-row">
-            <img className="beer-logo" src={chivo} width={730} height={897} loading="lazy"
-              alt="El Chivo Gruñón · Terco por calidad · Cerveza artesanal, San Antonio de las Minas" />
-            <div>
-              <p className="kicker">Cerveza artesanal</p>
-              <h2 id="beer-title" className="beer-title">El Chivo Gruñón</h2>
-              <p className="beer-text">Nuestra cervecería hermana: es la cerveza artesanal que servimos.</p>
-              <p className="beer-names">{CERVEZAS.join(' · ')}</p>
-            </div>
-          </div>
-        </div>
-        )}
+          <div key={tab} id={`panel-${tab}`} className="folder-panel">
 
         {/* ── Novedades (con la cartelera musical) ── */}
         {tab === 'novedades' && (
@@ -290,11 +246,72 @@ export function App() {
               ))}
             </ul>
           </div>
+
+          {/* Cerveza artesanal de El Chivo Gruñón: ahora es parte de Comunidad (1-dic-2026, pedido del cliente) */}
+          <div className="beer">
+            <div className="wrap beer-row">
+              <img className="beer-logo" src={chivo} width={730} height={897} loading="lazy"
+                alt="El Chivo Gruñón · Terco por calidad · Cerveza artesanal, San Antonio de las Minas" />
+              <div>
+                <p className="kicker">Cerveza artesanal</p>
+                <h2 id="beer-title" className="beer-title">El Chivo Gruñón</h2>
+                <p className="beer-text">Nuestra cervecería hermana: es la cerveza artesanal que servimos.</p>
+                <p className="beer-names">{CERVEZAS.join(' · ')}</p>
+              </div>
+            </div>
+          </div>
         </div>
         )}
 
-        {/* ── Reseñas de Google: carrusel compacto e invitación a dejar una reseña ── */}
-        {tab === 'resenas' && (
+        {/* ── Sucursales ── */}
+        {tab === 'sucursales' && (
+        <div className="branches">
+          <div className="wrap">
+            <p className="ribbon"><span>Fotos del lugar</span></p>
+            <h2 id="branches-title" className="display js-rise">Elige tu sucursal</h2>
+            <div className="branch-grid">
+              <article className="branch js-card">
+                <button type="button" className="branch-photo" onClick={() => gallery.show(SA.nombre, FOTOS_SA)}
+                  aria-label={`Ver fotos de ${SA.nombre}`}>
+                  <img src={O.terraza} srcSet={O.terrazaSet} sizes="(min-width: 900px) 45vw, 100vw"
+                    alt={HERO_PHOTO.alt} loading="lazy" />
+                  <span className="branch-photo-cta">Ver fotos del lugar</span>
+                </button>
+                <div className="branch-body">
+                  <h3 className="branch-name">{SA.nombre}</h3>
+                  <p className="body">{SA.intro}</p>
+                  <div className="row">
+                    {SA.maps && <a href={SA.maps} target="_blank" rel="noopener noreferrer" className="btn btn-ink">Cómo llegar</a>}
+                    {SA.phoneHref && <a href={SA.phoneHref} className="btn btn-ink">Llamar {SA.phone}</a>}
+                  </div>
+                </div>
+              </article>
+              <article className="branch js-card">
+                <button type="button" className="branch-photo" onClick={() => gallery.show(CH.nombre, FOTOS_CH)}
+                  aria-label={`Ver fotos de ${CH.nombre}`}>
+                  <img src={O.centro} alt={HERO_PHOTO_CENTRO.alt} loading="lazy"
+                    style={{ objectPosition: HERO_PHOTO_CENTRO.position }} />
+                  <span className="branch-photo-cta">Ver fotos del lugar</span>
+                </button>
+                <div className="branch-body">
+                  <h3 className="branch-name">{CH.nombre}</h3>
+                  <p className="body">{CH.intro}</p>
+                  {CH.direccion && <p className="branch-address">{CH.direccion}</p>}
+                  <div className="row">
+                    {CH.maps && <a href={CH.maps} target="_blank" rel="noopener noreferrer" className="btn btn-ink">Cómo llegar</a>}
+                    {CH.phoneHref
+                      ? <a href={CH.phoneHref} className="btn btn-ink">Llamar {CH.phone}</a>
+                      : <a href={CH.instagram} target="_blank" rel="noopener noreferrer" className="btn btn-ink">Escríbenos en Instagram</a>}
+                  </div>
+                </div>
+              </article>
+            </div>
+          </div>
+        </div>
+        )}
+
+        {/* ── Reseñas de Google, dentro de Sucursales (1-dic-2026, pedido del cliente): carrusel compacto e invitación a dejar una reseña ── */}
+        {tab === 'sucursales' && (
         <div className="reviews">
           <div className="wrap">
             <div className="reviews-head">
@@ -331,63 +348,6 @@ export function App() {
         </div>
         )}
 
-        {/* ── Sucursales ── */}
-        {tab === 'sucursales' && (
-        <div className="branches">
-          <div className="wrap">
-            <p className="ribbon"><span>Fotos del lugar</span></p>
-            <h2 id="branches-title" className="display js-rise">Elige tu sucursal</h2>
-            <div className="branch-grid">
-              <article className="branch js-card">
-                <button type="button" className="branch-photo" onClick={() => gallery.show(SA.nombre, FOTOS_SA)}
-                  aria-label={`Ver fotos de ${SA.nombre}`}>
-                  <img src={O.terraza} srcSet={O.terrazaSet} sizes="(min-width: 900px) 45vw, 100vw"
-                    alt={HERO_PHOTO.alt} loading="lazy" />
-                  <span className="branch-photo-cta">Ver fotos del lugar</span>
-                </button>
-                <div className="branch-body">
-                  <h3 className="branch-name">{SA.nombre}</h3>
-                  <p className="body">{SA.intro}</p>
-                  <div className="row">
-                    <a href={menuHref(SA.path)} className="btn btn-ink btn-accent">Ver el menú</a>
-                    {SA.maps && <a href={SA.maps} target="_blank" rel="noopener noreferrer" className="btn btn-ink">Cómo llegar</a>}
-                    {SA.phoneHref && <a href={SA.phoneHref} className="btn btn-ink">Llamar {SA.phone}</a>}
-                  </div>
-                </div>
-              </article>
-              <article className="branch js-card">
-                <button type="button" className="branch-photo" onClick={() => gallery.show(CH.nombre, FOTOS_CH)}
-                  aria-label={`Ver fotos de ${CH.nombre}`}>
-                  <img src={O.centro} alt={HERO_PHOTO_CENTRO.alt} loading="lazy"
-                    style={{ objectPosition: HERO_PHOTO_CENTRO.position }} />
-                  <span className="branch-photo-cta">Ver fotos del lugar</span>
-                </button>
-                <div className="branch-body">
-                  <h3 className="branch-name">{CH.nombre}</h3>
-                  <p className="body">{CH.intro}</p>
-                  {CH.direccion && <p className="branch-address">{CH.direccion}</p>}
-                  <div className="row">
-                    <a href={menuHref(CH.path)} className="btn btn-ink btn-accent">Ver el menú</a>
-                    {CH.maps && <a href={CH.maps} target="_blank" rel="noopener noreferrer" className="btn btn-ink">Cómo llegar</a>}
-                    {CH.phoneHref
-                      ? <a href={CH.phoneHref} className="btn btn-ink">Llamar {CH.phone}</a>
-                      : <a href={CH.instagram} target="_blank" rel="noopener noreferrer" className="btn btn-ink">Escríbenos en Instagram</a>}
-                  </div>
-                </div>
-              </article>
-            </div>
-          </div>
-        </div>
-        )}
-
-            {/* Al final de cada pestaña: pasar a la siguiente sin tener que subir */}
-            {tabIdx < CARPETA.length - 1 && (
-              <div className="wrap folder-next">
-                <button type="button" className="btn btn-sm folder-next-btn" onClick={() => openTab(CARPETA[tabIdx + 1].id, true)}>
-                  Siguiente: {CARPETA[tabIdx + 1].label} →
-                </button>
-              </div>
-            )}
           </div>
         </section>
 

@@ -13,6 +13,7 @@ import { O } from './assets';
 import { BRAND } from '../config/brand';
 import { BRANCHES } from '../config/branches';
 import { HERO_PHOTO } from '../config/photos';
+import { CatPicker, CatViewer } from './Platillos';
 
 const SA = BRANCHES['san-antonio'];
 
@@ -34,7 +35,7 @@ const SQUARES: Square[] = [
   { id: 'ensalada', src: O.ensalada, alt: 'Ensalada fresca con jitomate cherry', d: [59, 11, 0.16, -4], m: [86, 28, 0.2, -6], depth: 0.35, pos: '50% 62%' },
   { id: 'pasta', src: O.pastaCamarones, alt: 'Pasta con camarones', d: [12, 77, 0.25, 6], m: [22, 89, 0.34, 6], depth: 0.7 },
   { id: 'salami', src: O.pizzaSalami, alt: 'Pizza con salami al sol', d: [31, 90, 0.17, -9], m: [13, 30, 0.2, -8], depth: 0.12 },
-  { id: 'mesa', src: O.mesa, srcSet: O.mesaSet, alt: 'Mesa de Ochentos con pizzas recién servidas', d: [79, 71, 0.31, 5], m: [72, 88, 0.42, 5], depth: 0.6, pos: '50% 55%' },
+  { id: 'mesa', src: O.guru, srcSet: O.guruSet, alt: 'Pizza Tres Quesos recién horneada sobre una mesa de madera', d: [79, 71, 0.31, 5], m: [72, 88, 0.42, 5], depth: 0.6, pos: '50% 50%' },
 ];
 
 /** name: nombre del platillo tal como está en el menú (solo en fotos originales del restaurante). */
@@ -201,6 +202,10 @@ function useSceneReady() {
 
 export function Reel({ onMenu }: { onMenu(): void }) {
   const ready = useSceneReady();
+  // Celular (1-dic-2026, pedido del cliente): sin carruseles que se mueven con el scroll. «Lo que servimos»
+  // muestra los nombres de las categorías; tocar uno abre sus fotos en una ventana translúcida (Platillos.tsx).
+  const [desktop] = useState(() => innerWidth >= 900);
+  const [open, setOpen] = useState<number | null>(null);
   return (
     <section className="reel" id="top" aria-label="Ochentos Pizza">
       <div className="reel-stage">
@@ -209,12 +214,12 @@ export function Reel({ onMenu }: { onMenu(): void }) {
         <div className="r-carton" aria-hidden="true" />
         <div className="r-monitos" aria-hidden="true" />
         {/* 5 · palabras de categorías, arriba de su carrusel */}
-        <div className="r-cats" aria-hidden="true">
+        {desktop && <div className="r-cats" aria-hidden="true">
           {CATS.map((c, i) => <CatWord key={c.word} word={c.word} i={i} />)}
-        </div>
+        </div>}
 
         {/* 5 · carrusel suelto de cada categoría (lo mueve el scroll; al pasar el cursor, la foto se endereza) */}
-        <div className="r-decks">
+        {desktop && <div className="r-decks">
           {CATS.map((c) => (
             <div key={c.word} className={`r-deck${c.photos.length > 1 ? ' is-many' : ''}`} role="group" aria-label={c.word}>
               {c.photos.map((p, j) => (
@@ -226,10 +231,10 @@ export function Reel({ onMenu }: { onMenu(): void }) {
               ))}
             </div>
           ))}
-        </div>
+        </div>}
 
         {/* Logotipo de un aliado (Angelinos en Postres): discreto, en una esquina, solo durante su categoría */}
-        {CATS.map((c, i) => c.logo && (
+        {desktop && CATS.map((c, i) => c.logo && (
           <img key={`logo-${i}`} className="r-partner" data-cat={i} src={c.logo.src} alt={c.logo.alt} loading="lazy" />
         ))}
 
@@ -286,8 +291,9 @@ export function Reel({ onMenu }: { onMenu(): void }) {
           <p className="ribbon ribbon-center"><span>Lo que servimos</span></p>
           {/* Señal del carrusel: deja claro que las fotos pasan de lado, con botones para avanzar
               (no depende de deslizar de lado: el scroll normal también las mueve) */}
+          {!desktop && <CatPicker cats={CATS} onPick={setOpen} />}
           <div className="r-menu-foot">
-          <div className="r-swipe">
+          {desktop && <div className="r-swipe">
             <button type="button" className="r-swipe-btn" data-step="-1" aria-label="Foto anterior">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
             </button>
@@ -298,11 +304,12 @@ export function Reel({ onMenu }: { onMenu(): void }) {
             <button type="button" className="r-swipe-btn" data-step="1" aria-label="Foto siguiente">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
             </button>
-          </div>
+          </div>}
           <button type="button" className="btn btn-ink r-menu-btn" onClick={onMenu} aria-haspopup="dialog">Menú</button>
           </div>
         </div>
       </div>
+      {open !== null && <CatViewer key={open} cats={CATS} index={open} onPick={setOpen} onClose={() => setOpen(null)} />}
     </section>
   );
 }
