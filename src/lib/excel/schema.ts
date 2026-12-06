@@ -29,7 +29,7 @@ export const PRODUCT_COLUMNS: ColumnDef[] = [
   { key: 'detalle', header: 'detalle', width: 22, required: false, help: 'Opcional. Línea corta bajo el nombre (estilo de cerveza, bodega…).' },
   { key: 'descripcion', header: 'descripcion', width: 60, required: true, help: 'Ingredientes o descripción.' },
   { key: 'opciones', header: 'opciones', width: 40, required: false, help: 'Opcional. Sabores u opciones separados por " / ".' },
-  { key: 'precio', header: 'precio', width: 10, required: true, help: 'Precio único (solo número). Déjelo con "-" si usa variantes.' },
+  { key: 'precio', header: 'precio', width: 10, required: true, help: 'Precio único (solo número). Déjelo con "-" si usa variantes. También acepta un rango («170-190») o «Pregunta al mesero».' },
   { key: 'variantes', header: 'variantes', width: 50, required: true, help: 'Tamaños o presentaciones: "Chica: 360 | Mediana: 440". Use "-" si tiene precio único.' },
   { key: 'moneda', header: 'moneda', width: 8, required: true, help: 'MXN o USD.' },
   { key: 'etiquetas', header: 'etiquetas', width: 18, required: false, help: 'Opcional, separadas por coma: nuevo (sello ¡Nuevo!), medalla (cerveza premiada), mexico (bandera), vegetariano, picante.' },

@@ -65,6 +65,7 @@ function helpSheet(wb: ExcelJS.Workbook) {
     ['Cómo actualizar', '1) Edite las hojas "Productos" y "Categorias". 2) Guarde como .xlsx. 3) Revíselo con «npm run revisar» (muestra los errores por hoja y fila). 4) Publíquelo con el nombre menu.xlsx en lugar del anterior.'],
     ['Este archivo es el menú', 'La página muestra exactamente lo que dice este archivo. Lo que borre aquí desaparece de la página.'],
     ['Precio o variantes', 'Cada producto lleva un precio único O variantes. Escriba "-" en la columna que no use.'],
+    ['Precio sin número fijo', 'En precio: un rango como 170-190 (se muestra «$170 – $190») o «Pregunta al mesero».'],
     ['Formato de variantes', 'Nombre: precio | Nombre: precio   →   Chica: 360 | Mediana: 440 | Grande: 550'],
     ['Opciones', 'Sabores u opciones separados por " / "   →   Fresa / Mango / Kiwi'],
     ['Etiquetas', 'Separadas por coma. nuevo = sello ¡Nuevo! · medalla = cerveza premiada (ícono de medalla) · mexico = bandera junto al nombre · vegetariano · picante'],

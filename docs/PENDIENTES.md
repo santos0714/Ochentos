@@ -58,7 +58,7 @@ Si alguna era intencional, se revierte en el Excel.
 
 - **Fotografías de los platillos.** No existe ninguna foto de producto en el PDF ni en ochentos.com (el sitio solo tiene una foto del lugar y una de una pizza sin identificar). El menú funciona sin fotos y cada foto se sube desde el panel cuando esté lista. No se generaron fotos artificiales.
 - **Horario.** No se pudo leer de la ficha de Google Maps; si se desea en el pie del menú, se agrega en `src/config/brand.ts`.
-- **Menú en inglés.** Ya hay botón ES · EN. La traducción es un **borrador** hecho para el menú digital (no se pudo descargar el PDF en inglés de ochentos.com): conviene compararla con ese PDF o que la revise el restaurante. Se corrige en las columnas `*_en` y en la hoja Traducciones del Excel. Se conservaron los nombres propios (Patriota, Chivito Lai, Love Potion…).
+- **Menú en inglés.** Ya hay botón ES · EN. La traducción es un **borrador** hecho para el menú digital (no se pudo descargar el PDF en inglés de ochentos.com): conviene compararla con ese PDF o que la revise el restaurante. Se corrige en las columnas `*_en` y en la hoja Traducciones del Excel. Se conservaron los nombres propios (Patriota, Chivito Lai, Love Potion…). Los especiales de Centro del 5-dic-2026 (Combo Calzone, Pasta con pesca del día, Sliders italianos, Sopa / Crema del día) también llevan inglés en borrador.
 
 ## Páginas legales de la página web (borrador, 28-nov-2026)
 

@@ -3,7 +3,7 @@ import ExcelJS from 'exceljs';
 import { seedMenu } from '../../data/seed';
 import { buildWorkbook } from './workbook';
 import { readWorkbook, WorkbookError } from './reader';
-import { planImport, summarize, parseVariants, parsePrice, parseMenu, compareMenus, type RawSheet } from './validate';
+import { planImport, summarize, parseVariants, parsePrice, parsePriceNote, parseMenu, compareMenus, type RawSheet } from './validate';
 import type { Menu } from '../types';
 
 const asFile = async (blob: Blob, name = 'menu.xlsx') => ({ name, size: blob.size, arrayBuffer: () => blob.arrayBuffer() });
@@ -179,6 +179,13 @@ describe('analizadores', () => {
     expect(parsePrice('360 mxn')).toBe(360);
     expect(parsePrice(0)).toMatch(/mayor/);
     expect(parsePrice('12.345')).toMatch(/decimales/);
+  });
+  it('precios sin número fijo: rango o «Pregunta al mesero»', () => {
+    expect(parsePriceNote('170-190')).toEqual({ min: 170, max: 190 });
+    expect(parsePriceNote('$170.00 – $190.00')).toEqual({ min: 170, max: 190 });
+    expect(parsePriceNote('Pregunta al mesero')).toBe('mesero');
+    expect(parsePriceNote('190-170')).toBeNull();
+    expect(parsePriceNote('doscientos')).toBeNull();
   });
   it('variantes', () => {
     expect(parseVariants('Chica: 360 | Mediana: 440')).toEqual([{ etiqueta: 'Chica', precio: 360 }, { etiqueta: 'Mediana', precio: 440 }]);

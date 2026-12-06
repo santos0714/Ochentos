@@ -2,14 +2,17 @@ import { useState, type CSSProperties } from 'react';
 import angelinos from '../assets/menu/angelinos.webp';
 import chivo from '../assets/menu/chivo-grunon.webp';
 import type { Section } from '../lib/format';
-import { cellPrice, isSized, money, splitOptions, type MatrixColumn } from '../lib/format';
+import { cellPrice, isSized, money, priceNoteText, splitOptions, type MatrixColumn } from '../lib/format';
 import type { PhotoUrls, Product } from '../lib/types';
 import { Medal, Tags } from './Tags';
 import { useLang } from './lang';
 
 /** Precios en el detalle y en filas sin tamaños: único, o «Etiqueta $precio». */
 export function Prices({ p }: { p: Product }) {
+  const { t } = useLang();
   if (p.precio != null) return <span className="price">{money(p.precio, p.moneda)}</span>;
+  const note = priceNoteText(p, t.askServer);
+  if (note) return <span className={`price${p.precioNota === 'mesero' ? ' price--ask' : ''}`}>{note}</span>;
   return (
     <span className="vprices">
       {p.variantes.map((v) => (
@@ -71,7 +74,8 @@ function Row({ p, photo, size, sized, pizza, hint, onOpen }: {
   const medal = p.etiquetas.includes('medalla');
   const opts = splitOptions(p.opciones).map((o) => o.split(':')[0]).join(' · ');
   const sub = [p.detalle, p.descripcion || opts].filter(Boolean).join(' · ');
-  const orderable = p.precio != null || p.variantes.length > 0;
+  const orderable = p.precio != null || p.variantes.length > 0 || !!p.precioNota;
+  const note = priceNoteText(p, t.askServer);
   let price: JSX.Element;
   if (sized && size) {
     const v = cellPrice(p, size);
@@ -80,6 +84,9 @@ function Row({ p, photo, size, sized, pizza, hint, onOpen }: {
       : <span className="price price--na"><span className="sr-only">{size.label}: {t.unavailable}</span><span aria-hidden="true">—</span></span>;
   } else if (p.precio != null) {
     price = <span className="price">{money(p.precio, p.moneda)}</span>;
+  } else if (note) {
+    // rango «$170 – $190» o «Pregunta al mesero» (especiales de Centro, dic-2026)
+    price = <span className={`price${p.precioNota === 'mesero' ? ' price--ask' : ''}`}>{note}</span>;
   } else {
     price = (
       <span className="row__vp">

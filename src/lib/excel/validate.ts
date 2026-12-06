@@ -98,6 +98,16 @@ function isEmpty(c: Cell): boolean {
   return str(c) === '';
 }
 
+/** «170-190» (rango) o «Pregunta al mesero»: precios que no son un número fijo. */
+export function parsePriceNote(c: Cell): { min: number; max: number } | 'mesero' | null {
+  const s = str(c);
+  if (/mesero|consultar/i.test(s)) return 'mesero';
+  const m = s.replace(/\$|\s|,/g, '').match(/^(\d+(?:\.\d+)?)[-–—](\d+(?:\.\d+)?)$/);
+  if (!m) return null;
+  const min = Number(m[1]), max = Number(m[2]);
+  return min > 0 && max > min && max <= LIMITS.precioMax ? { min, max } : null;
+}
+
 export function parsePrice(c: Cell): number | string {
   let n: number;
   if (typeof c === 'number') n = c;
@@ -434,7 +444,9 @@ export function planImport(
         // precio / variantes
         const pc = cellOf(r, cols, 'precio');
         if (!isEmpty(pc)) {
+          next.precioNota = null;
           if (str(pc) === CLEAR) next.precio = null;
+          else if (typeof pc !== 'number' && parsePriceNote(pc!)) { next.precio = null; next.precioNota = parsePriceNote(pc!); }
           else {
             const v = parsePrice(pc!);
             if (typeof v === 'string') rowErr('precio', v); else next.precio = v;
@@ -451,7 +463,9 @@ export function planImport(
         if (errors.length === before) {
           if (next.precio != null && next.variantes.length) {
             rowErr('precio', 'Tiene precio y variantes a la vez. Deje solo uno y escriba "-" en el otro.');
-          } else if (next.precio == null && !next.variantes.length) {
+          } else if (next.precioNota && next.variantes.length) {
+            rowErr('precio', 'Tiene rango o «Pregunta al mesero» y variantes a la vez. Deje solo uno y escriba "-" en el otro.');
+          } else if (next.precio == null && !next.variantes.length && !next.precioNota) {
             rowErr('precio', 'Falta el precio: escriba un precio único o las variantes.');
           }
         }
@@ -544,7 +558,7 @@ export function productToRow(p: Product): Record<string, string | number> {
     detalle: p.detalle,
     descripcion: p.descripcion,
     opciones: p.opciones,
-    precio: p.precio ?? CLEAR,
+    precio: p.precio ?? (p.precioNota === 'mesero' ? 'Pregunta al mesero' : p.precioNota ? `${p.precioNota.min}-${p.precioNota.max}` : CLEAR),
     variantes: p.variantes.length ? formatVariants(p.variantes) : CLEAR,
     moneda: p.moneda,
     etiquetas: p.etiquetas.join(', '),

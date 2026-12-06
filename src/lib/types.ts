@@ -67,6 +67,11 @@ export interface Product {
   opciones: string;
   /** Precio único. null cuando el producto usa variantes. */
   precio: number | null;
+  /**
+   * Precio que no es un número fijo (dic-2026, especiales de Centro): un rango
+   * («170-190» en el Excel) o «Pregunta al mesero». Solo cuando no hay precio ni variantes.
+   */
+  precioNota?: { min: number; max: number } | 'mesero' | null;
   variantes: Variant[];
   moneda: Currency;
   etiquetas: Tag[];

@@ -56,9 +56,17 @@ function matches(p: Product, q: string): boolean {
     .some((f) => fold(f).includes(q));
 }
 
+/** Rango «$170 – $190» o «Pregunta al mesero» (texto ya traducido), si el precio no es fijo. */
+export function priceNoteText(p: Product, ask: string): string | null {
+  if (!p.precioNota) return null;
+  if (p.precioNota === 'mesero') return ask;
+  return `${money(p.precioNota.min, p.moneda)} – ${money(p.precioNota.max, p.moneda)}`;
+}
+
 /** Precio mínimo, para mostrar "desde" en listas compactas. */
 export function minPrice(p: Product): number | null {
   if (p.precio != null) return p.precio;
+  if (p.precioNota && p.precioNota !== 'mesero') return p.precioNota.min;
   if (!p.variantes.length) return null;
   return Math.min(...p.variantes.map((v) => v.precio));
 }

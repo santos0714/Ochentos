@@ -1839,3 +1839,6 @@ img.pz--img { filter: drop-shadow(0 0 0.6px rgba(90, 58, 25, 0.95)) drop-shadow(
 /* Cerveza artesanal: el logotipo de El Chivo Gruñón centrado (5-dic-2026, pedido del cliente) */
 .acc__partner--chivo { margin: 4px auto 12px; }
 .acc__partner--chivo + .acc__desc { text-align: center; }
+
+/* Precio sin número fijo (especiales de Centro, dic-2026): rango «$170 – $190» o «Pregunta al mesero» */
+.price--ask { display: inline-block; max-width: 5.6em; font-size: .8em; font-weight: 600; line-height: 1.15; letter-spacing: 0; white-space: normal; text-align: right; }

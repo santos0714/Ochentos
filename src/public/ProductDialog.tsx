@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { money, splitOptions } from '../lib/format';
+import { money, priceNoteText, splitOptions } from '../lib/format';
 import type { PhotoUrls, Product } from '../lib/types';
 import { Medal, Tags } from './Tags';
 import { useLang } from './lang';
@@ -93,6 +93,8 @@ export function ProductDialog({ product, photo, categoryName, original, onClose 
             <dl className="sheet__prices">
               {shown.p.precio != null ? (
                 <div><dt>{t.price}</dt><dd>{money(shown.p.precio, shown.p.moneda)}</dd></div>
+              ) : shown.p.precioNota ? (
+                <div><dt>{t.price}</dt><dd>{priceNoteText(shown.p, t.askServer)}</dd></div>
               ) : (
                 shown.p.variantes.map((v) => (
                   <div key={v.etiqueta}><dt>{v.etiqueta}</dt><dd>{money(v.precio, shown.p.moneda)}</dd></div>
