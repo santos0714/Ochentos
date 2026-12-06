@@ -1,5 +1,6 @@
 import { useState, type CSSProperties } from 'react';
-import angelinos from '../assets/menu/angelinos.webp';
+import angelinos from '../assets/menu/angelinos.png';
+import angelinosOscuro from '../assets/menu/angelinos-oscuro.png';
 import chivo from '../assets/menu/chivo-grunon.webp';
 import type { Section } from '../lib/format';
 import { cellPrice, isSized, money, priceNoteText, splitOptions, type MatrixColumn } from '../lib/format';
@@ -206,7 +207,11 @@ export function CategorySection({ section, open, forced, nested, sizes, size, on
           <div className="acc__inner">
             {empty && category.descripcion && <p className="acc__empty">{category.descripcion}</p>}
             {/* Postres: logotipo de Galletas Angelinos, como en la carta impresa */}
-            {id === 'postres' && <img className="acc__partner" src={angelinos} alt="Galletas Angelinos · Desde 1999" loading="lazy" />}
+            {/* Angelinos sin fondo: en tema oscuro, la versión con letras crema (las grises no se leen) */}
+            {id === 'postres' && <>
+              <img className="acc__partner acc__partner--claro" src={angelinos} alt="Galletas Angelinos · Desde 1999" loading="lazy" />
+              <img className="acc__partner acc__partner--oscuro" src={angelinosOscuro} alt="Galletas Angelinos · Desde 1999" loading="lazy" />
+            </>}
             {/* Cerveza artesanal: es de El Chivo Gruñón, cervecería hermana de Ochentos */}
             {id === 'cerveza-artesanal' && <img className="acc__partner acc__partner--chivo" src={chivo} alt="El Chivo Gruñón · Terco por calidad · Cerveza artesanal, San Antonio de las Minas" loading="lazy" />}
             {!empty && category.descripcion && !legend && <p className="acc__desc">{category.descripcion}</p>}

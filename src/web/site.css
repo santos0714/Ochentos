@@ -295,17 +295,17 @@ ul { padding: 0; list-style: none; }
   box-shadow: 0 6px 14px -6px rgba(0, 0, 0, .4);
 }
 /* Logotipo de Galletas Angelinos en Postres: discreto, en una esquina (no encima de la foto) */
-/* Postres: el logotipo de Angelinos va como una tarjetita pegada junto al Tiramisú (antes era
+/* Postres: el logotipo de Angelinos va junto al Tiramisú, sin fondo desde el 5-dic-2026 (antes era
    un logo chico en la esquina y la sección se veía vacía; 30-nov-2026) */
 .r-partner {
   position: absolute; z-index: 5; pointer-events: none; height: auto;
   left: calc(50% + var(--cw, 280px) * .5 + clamp(18px, 3vw, 48px)); top: calc(var(--cy) - var(--cat, 360px) * .18);
-  width: clamp(130px, 14vw, 200px); padding: clamp(10px, 1.2vw, 16px);
-  background: var(--photo-paper); border-radius: 3px;
-  box-shadow: 0 22px 38px -20px rgba(14, 18, 10, .6), 0 2px 4px rgba(14, 18, 10, .18);
+  width: clamp(130px, 14vw, 200px);
+  /* sin fondo (5-dic-2026, pedido del cliente): el PNG es transparente; una sombra suave sigue la silueta */
+  filter: drop-shadow(0 8px 12px rgba(14, 18, 10, .35));
 }
 @media (max-width: 899.98px) {
-  .r-partner { left: calc(50% + var(--cw, 220px) * .5 - 56px); top: calc(var(--cy) + var(--cat, 300px) * .22); width: 104px; padding: 8px; }
+  .r-partner { left: calc(50% + var(--cw, 220px) * .5 - 56px); top: calc(var(--cy) + var(--cat, 300px) * .22); width: 104px; }
 }
 /* Carrusel suelto de cada categoría: fotos 4:5 a desnivel y giradas; el scroll mueve la fila
    (scenes.ts). Al pasar el cursor, la foto se endereza y crece un poco. */

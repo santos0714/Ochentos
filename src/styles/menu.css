@@ -1749,9 +1749,15 @@ img.pz--img { filter: drop-shadow(0 0 0.6px rgba(90, 58, 25, 0.95)) drop-shadow(
 :root[data-theme='dark'] img.pz--img { filter: none; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme='light']) img.pz--img { filter: none; } }
 .acc__partner { display: block; width: 120px; height: auto; margin: 0 0 6px; }
-/* en tema oscuro el logo va sobre una tarjeta clara, para no alterar sus colores */
-:root[data-theme='dark'] .acc__partner { background: #f6efe3; padding: 8px 12px; border-radius: 10px; box-sizing: content-box; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) .acc__partner { background: #f6efe3; padding: 8px 12px; border-radius: 10px; box-sizing: content-box; } }
+/* Angelinos va sin fondo (PNG transparente, 5-dic-2026, pedido del cliente): ya no lleva tarjeta clara.
+   En tema oscuro se usa la variante con letras y vapor en crema (angelinos-oscuro.png). */
+.acc__partner--oscuro { display: none; }
+:root[data-theme='dark'] .acc__partner--claro { display: none; }
+:root[data-theme='dark'] .acc__partner--oscuro { display: block; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .acc__partner--claro { display: none; }
+  :root:not([data-theme='light']) .acc__partner--oscuro { display: block; }
+}
 
 /* El Chivo Gruñón: el logotipo ya trae su óvalo crema, no necesita tarjeta en tema oscuro */
 .acc__partner--chivo { width: 104px; }

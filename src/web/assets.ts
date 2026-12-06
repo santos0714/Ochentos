@@ -27,7 +27,7 @@ const igFoto = (nombre: string) => ig[`../assets/instagram/${nombre}.jpg`];
 // Fotos originales que entregó el restaurante (nov 2026), 4:5 · 720×900; el nombre es el platillo del menú
 const plat = import.meta.glob('../assets/platillos/*.jpg', { eager: true, import: 'default' }) as Record<string, string>;
 const platillo = (nombre: string) => plat[`../assets/platillos/${nombre}.jpg`];
-import angelinos from '../assets/menu/angelinos.webp';
+import angelinos from '../assets/menu/angelinos.png';
 import selloGuru from '../assets/menu/sello-restaurant-guru.webp';
 
 export const O = {
