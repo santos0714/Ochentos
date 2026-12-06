@@ -51,8 +51,8 @@ export function StickyBar({ groups, active, onGroup, vegAvailable, veg, onVeg, q
   return (
     <div ref={barRef} className={`bar${stuck ? ' bar--stuck' : ''}`}>
       <div className="bar__inner">
-        <a href="#top" className="bar__logo" aria-label={t.backHome} tabIndex={stuck ? 0 : -1}
-          onClick={(e) => { e.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }); }}>
+        {/* El logotipo lleva a la página web (5-dic-2026, pedido del cliente); antes subía al inicio del menú */}
+        <a href={import.meta.env.BASE_URL} className="bar__logo" aria-label={t.homePage} tabIndex={stuck ? 0 : -1}>
           <img src={wordmark} width={1161} height={125} alt="" />
         </a>
 

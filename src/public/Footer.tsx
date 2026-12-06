@@ -11,9 +11,12 @@ export function Footer({ branch, others, linkOthers = true }: { branch: Branch; 
   return (
     <footer className="footer">
       <div className="footer__inner">
-        {branch.fullLogo
-          ? <img className="footer__logo" src={logoWhite} width={1161} height={229} alt={BRAND.name} loading="lazy" />
-          : <img className="footer__logo footer__logo--wordmark" src={wordmark} width={1161} height={125} alt={BRAND.name} loading="lazy" />}
+        {/* el logotipo lleva a la página web (5-dic-2026) */}
+        <a href={BASE} className="footer__home" aria-label={t.homePage}>
+          {branch.fullLogo
+            ? <img className="footer__logo" src={logoWhite} width={1161} height={229} alt="" loading="lazy" />
+            : <img className="footer__logo footer__logo--wordmark" src={wordmark} width={1161} height={125} alt="" loading="lazy" />}
+        </a>
         <p className="footer__branch">{branch.nombre}</p>
         {branch.direccion && <p className="footer__address">{branch.direccion}</p>}
         <ul className="footer__links" role="list">

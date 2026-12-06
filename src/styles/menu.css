@@ -1561,6 +1561,9 @@ html { scroll-padding-top: calc(var(--bar-h, 106px) + 6px); }
   box-shadow: var(--inset);
 }
 .sizepick__opt[aria-checked='true'] .sizepick__in { color: var(--red); opacity: 1; }
+/* Rebanadas bajo las pulgadas (5-dic-2026) */
+.sizepick__sub { font: 600 0.62rem / 1.15 var(--f-body); color: var(--ink-2); text-wrap: balance; }
+.sizepick__opt[aria-checked='true'] .sizepick__sub { color: var(--red); }
 
 /* Filas de platillos: planas, separadores más tenues */
 .row,
@@ -1740,6 +1743,11 @@ html { scroll-padding-top: calc(var(--bar-h, 106px) + 6px); }
 img.flag { display: inline-block; width: 26px; height: auto; vertical-align: middle; border-radius: 2px; }
 img.seal--img { display: inline-block; width: 40px; height: 40px; vertical-align: middle; transform: rotate(-12deg); }
 img.pz--img { display: block; object-fit: contain; }
+/* Tema claro (5-dic-2026, pedido del cliente): el ícono crema se perdía sobre el fondo claro;
+   un filo café fino y una sombra corta lo separan. En oscuro no hace falta. */
+img.pz--img { filter: drop-shadow(0 0 0.6px rgba(90, 58, 25, 0.95)) drop-shadow(0 0 0.6px rgba(90, 58, 25, 0.7)) drop-shadow(0 1.5px 2px rgba(60, 40, 20, 0.35)); }
+:root[data-theme='dark'] img.pz--img { filter: none; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) img.pz--img { filter: none; } }
 .acc__partner { display: block; width: 120px; height: auto; margin: 0 0 6px; }
 /* en tema oscuro el logo va sobre una tarjeta clara, para no alterar sus colores */
 :root[data-theme='dark'] .acc__partner { background: #f6efe3; padding: 8px 12px; border-radius: 10px; box-sizing: content-box; }
@@ -1822,3 +1830,9 @@ img.pz--img { display: block; object-fit: contain; }
 .order__confirm { font-weight: 700; }
 
 .footer__address { margin: 4px 0 0; text-align: center; opacity: .85; }
+
+/* Logotipos del menú que llevan a la página web (5-dic-2026) */
+.hero__home, .footer__home { display: block; color: inherit; border-radius: 8px; }
+.hero__home:focus-visible, .footer__home:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+/* área de toque más alta para el logotipo de la barra (se ve igual) */
+.bar__logo { display: flex; align-items: center; align-self: stretch; min-height: 44px; }

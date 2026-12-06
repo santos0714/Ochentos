@@ -50,9 +50,12 @@ export function SizePicker({ sizes, value, onChange, icons = true }: { sizes: Ma
         {sizes.map((c) => (
           <button key={c.label} type="button" role="radio" aria-checked={value === c.inches}
             className="sizepick__opt" onClick={() => c.inches != null && onChange(c.inches)}>
+            {/* como la carta impresa (5-dic-2026, pedido del cliente): pulgadas arriba del ícono;
+                nombre y rebanadas (de la leyenda de Pizzas) abajo */}
+            {icons && c.inches != null && <span className="sizepick__in">{c.inches}"</span>}
             {icons && c.inches != null && <PizzaSize inches={c.inches} scale={0.62} />}
             <span className="sizepick__name">{c.label}</span>
-            {icons && c.inches != null && <span className="sizepick__in">{c.inches}"</span>}
+            {icons && c.sub && <span className="sizepick__sub">{c.sub}</span>}
           </button>
         ))}
       </div>

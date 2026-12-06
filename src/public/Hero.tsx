@@ -42,7 +42,10 @@ export function Hero({ branch, other }: { branch: Branch; other?: Branch | null 
       <div className="hero__content" ref={content}>
         {/* Cada menú con su propio logotipo (el de la sucursal ya dice su nombre) */}
         <h1 className="hero__logo">
-          <img src={branch.logo} alt={`${BRAND.name} · ${branch.subtitle}`} />
+          {/* el logotipo lleva a la página web (5-dic-2026, pedido del cliente) */}
+          <a href={BASE} className="hero__home" aria-label={`${BRAND.name} · ${branch.subtitle} — ${t.homePage}`}>
+            <img src={branch.logo} alt="" />
+          </a>
         </h1>
         <p className="hero__tagline">{lang === 'es' ? BRAND.tagline : t.tagline}</p>
         {other && (
