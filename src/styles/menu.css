@@ -1836,3 +1836,6 @@ img.pz--img { filter: drop-shadow(0 0 0.6px rgba(90, 58, 25, 0.95)) drop-shadow(
 .hero__home:focus-visible, .footer__home:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
 /* área de toque más alta para el logotipo de la barra (se ve igual) */
 .bar__logo { display: flex; align-items: center; align-self: stretch; min-height: 44px; }
+/* Cerveza artesanal: el logotipo de El Chivo Gruñón centrado (5-dic-2026, pedido del cliente) */
+.acc__partner--chivo { margin: 4px auto 12px; }
+.acc__partner--chivo + .acc__desc { text-align: center; }

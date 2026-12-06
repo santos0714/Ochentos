@@ -52,11 +52,15 @@ export const CATS: { word: string; photos: CatPhoto[]; logo?: { src: string; alt
     word: 'Pizzas',
     photos: [
       { src: O.platillo('triple-ochentos'), name: 'Triple Ochentos', alt: 'Pizza Triple Ochentos recién horneada' },
+      { src: O.platillo('tre-formaggi'), name: 'Tre Formaggi', alt: 'Pizza Tre Formaggi con una rebanada levantada' },
       { src: O.igFoto('pizza-queso-hd'), alt: 'Rebanada de pizza con queso derretido, jitomate y pimiento', pos: '50% 40%' },
       { src: O.platillo('tres-quesos'), name: 'Tres Quesos', alt: 'Pizza Tres Quesos con una rebanada levantada' },
+      { src: O.platillo('triple-italiano'), name: 'Triple Italiano', alt: 'Pizza Triple Italiano con pesto, con una rebanada levantada' },
       { src: O.pizzaTerrazaRebanada, alt: 'Rebanada de pizza servida en la terraza entre flores de cempasúchil' },
+      { src: O.platillo('hawaiana'), name: 'Hawaiana', alt: 'Pizza Hawaiana con jamón y piña, de cerca' },
       { src: O.igFoto('pizza-pepperoni'), alt: 'Pizza de pepperoni recién horneada' },
       { src: O.platillo('tres-quesos-2'), name: 'Tres Quesos', alt: 'Pizza Tres Quesos entera sobre la mesa' },
+      { src: O.platillo('tre-formaggi-2'), name: 'Tre Formaggi', alt: 'Pizza Tre Formaggi entera vista desde arriba' },
       { src: O.igFoto('pizza-jamon-pina'), alt: 'Pizza con jamón y piña cortada en rebanadas' },
     ],
   },
@@ -82,7 +86,10 @@ export const CATS: { word: string; photos: CatPhoto[]; logo?: { src: string; alt
   },
   {
     word: 'Postres',
-    photos: [{ src: O.platillo('tiramisu'), name: 'Tiramisú', alt: 'Tiramisú con fresa y chocolate' }],
+    photos: [
+      { src: O.platillo('tiramisu'), name: 'Tiramisú', alt: 'Tiramisú con fresa y chocolate' },
+      { src: O.platillo('docena-surtida'), name: 'Docena surtida', alt: 'Caja con una docena surtida de galletas Angelinos' },
+    ],
     // Como en la carta impresa: los postres llevan el logotipo de Galletas Angelinos
     logo: { src: O.angelinos, alt: 'Galletas Angelinos, desde 1999' },
   },

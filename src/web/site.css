@@ -1023,3 +1023,13 @@ main:has(.folder) + .footer.tear::after {
 /* Celular (5-dic-2026): la lista de categorías regresa en lugar de la tira automática; va sobre cartón,
    debajo de Nosotros, centrada y con aire arriba y abajo */
 .m-pick { display: flex; justify-content: center; padding: 8px 0 22px; }
+
+/* «Lo que servimos» en celular (5-dic-2026, pedido del cliente): en lugar del brillo cálido detrás de
+   las palabras y las flechitas, una sombra oscura (café) que las despega del cartón. */
+.r-pick-word { text-shadow: 0 1px 1px rgba(35, 22, 8, .55), 0 2px 8px rgba(35, 22, 8, .5), 0 0 18px rgba(35, 22, 8, .28); }
+.r-pick-arrow { filter: drop-shadow(0 1px 1px rgba(35, 22, 8, .55)) drop-shadow(0 2px 6px rgba(35, 22, 8, .45)); }
+
+/* El Chivo Gruñón: logo centrado arriba y su texto centrado debajo (5-dic-2026, pedido del cliente) */
+.beer-row { flex-direction: column; justify-content: center; text-align: center; gap: clamp(14px, 2.4vw, 22px); }
+.beer-row > * { margin-inline: auto; }
+.beer-text, .beer-names { max-width: 56ch; margin-inline: auto; }
