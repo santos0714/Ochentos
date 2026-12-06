@@ -157,6 +157,9 @@ export function CategorySection({ section, open, forced, nested, sizes, size, on
   const isOpen = open || !!forced;
   const empty = products.length === 0;
   const legend = category.descripcion.includes(' | ');
+  // El selector de tamaños es solo de Pizzas (5-dic-2026, pedido del cliente): Entradas también usa
+  // «Chica / Familiar», pero tiene solo esos dos precios y se muestran directo en cada fila.
+  if (id !== 'pizzas') sizes = [];
   const hasSized = products.some((p) => isSized(p, sizes));
 
   const groups: { name: string; items: Product[] }[] = [];
