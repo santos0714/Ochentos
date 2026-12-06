@@ -84,8 +84,8 @@ function MenuView({ menu: given, branch: givenBranch }: { menu?: Menu; branch?: 
   }, [menu, query, branch, veg, vegAvailable]);
   const index = useMemo(() => indexSections(sections), [sections]);
   const sizes = useMemo(() => (menu ? pizzaSizes(menu, all.flatMap((s) => s.products)) : []), [menu, all]);
-  // Tamaño elegido (por pulgadas, igual en español e inglés). Por defecto, Chica (12").
-  const size = sizes.find((c) => c.inches === sizeIn) ?? sizes.find((c) => c.inches === 12) ?? sizes[0] ?? null;
+  // Tamaño elegido (por pulgadas, igual en español e inglés). Por defecto, el primero (Chica 10").
+  const size = sizes.find((c) => c.inches === sizeIn) ?? sizes[0] ?? null;
   const searching = !!query.trim();
 
   // Si la sección abierta desaparece (filtro), se abre la primera disponible.

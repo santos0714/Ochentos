@@ -23,7 +23,6 @@ Los dos menús (`/san-antonio/` y `/centro-historico/`) son por ahora iguales y 
 
 | Dato | Estado | Dónde se cambia |
 |---|---|---|
-| Tamaño Personal 10" | En la leyenda de Pizzas; faltan rebanadas y precios. La columna aparece en cuanto una pizza tenga precio Personal | Excel › variantes de cada pizza (`Personal: 210 \| Chica: 360 …`); rebanadas en Categorias › pizzas › descripcion |
 | Centro Histórico: ubicación y teléfono | Hecho el 29-nov-2026 con los datos de su ficha de Google (Av. Adolfo López Mateos 1107-D, Zona Centro, Casa Antero · 646 113 8066), autorizados por el cliente | `src/config/branches.ts` |
 | Centro Histórico: foto de portada | Fachada enviada por el cliente (765 px de ancho: en computadora se ve algo suave; una foto más grande mejora) | `src/config/photos.ts` |
 | Promos | Sección vacía con el texto «Pregunta por las promociones vigentes.» | Excel: productos con `categoria = promos` |
@@ -91,3 +90,9 @@ Si alguna era intencional, se revierte en el Excel.
 | Reseñas de Google | Calificación y número de reseñas copiados el 29-nov-2026 (San Antonio 4.7 · 7,598; Centro 4.9 · 538): no se actualizan solos, revisarlos cada tanto. Las reseñas se muestran con nombre e inicial del apellido. Si el restaurante obtiene su enlace directo «Escribir una reseña» (Perfil de Negocio de Google › Pedir reseñas), conviene cambiarlo: hoy el botón abre la pestaña de reseñas en Maps | `GOOGLE` y `RESENAS` en `src/web/App.tsx` |
 | Novedades (carteles) | 5 carteles de sus publicaciones de Instagram de noviembre 2026 (cartelera de San Antonio, «Entre flores y canciones», semana de Centro, tarjetas de regalo, celebraciones). Cambiarlos cada mes; mejor si el restaurante manda los originales | `NOVEDADES` en `src/web/App.tsx`, `src/assets/novedades/` |
 | «Mi orden» en el menú | Lista para enseñar al mesero (no envía ni cobra). Confirmar con el restaurante que los meseros la acepten así; el total es aproximado (no incluye extras ni propina) | `src/public/order.tsx` |
+
+## Menú de diciembre 2026 (actualizado el 5-dic-2026)
+
+Nuevo tamaño de pizza: **Chica 10"**; los demás se recorrieron (Mediana 12", Grande 14", **Extra Grande 16"**, Familiar 18"). Se quitaron de la carta el Pastel de chocolate, el claret «Pinkey» y la segunda opción de destilado de los cocteles de $190 (quedan con `publicado = no` o precio único). Nuevos: Brownie y Limonada «Weritos». Dudas ya resueltas:
+
+Dudas resueltas por el cliente (5-dic-2026): Extra Grande 16" = 12 rebanadas y Familiar 18" = 16 rebanadas; Limonada «Weritos» va sin descripción; Orden de camarón cuesta $80 (el $60 de la página de Postres es un error de la carta). Brownie: variantes «Rebanada: 60 | À la mode: 110».
