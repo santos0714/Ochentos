@@ -981,3 +981,45 @@ main:has(.folder) + .footer.tear::after {
 /* sobre el cartón de Sucursales, la tinta de las reseñas va más oscura para que se lea */
 .folder.is-carton .reviews-scores, .folder.is-carton .reviews-scores strong, .folder.is-carton .reviews-cta p { color: var(--ink); opacity: 1; font-weight: 600; }
 .folder.is-carton .reviews .btn-ink { color: var(--ink); --b: rgba(30, 36, 23, .55); font-weight: 600; }
+
+/* ── Celular (3-dic-2026, pedido del cliente; referencia: deltacafes.com): todo en una sola página sobre
+   cartón. La escena termina en Nosotros; debajo, una tira de fotos de Pizzas y Ensaladas que avanza sola
+   (PhotoStrip en Reel.tsx), el botón «Menú» y Restaurant Guru; luego Comunidad, Sucursales con Reseñas
+   y Novedades seguidas (.folder.is-all en App.tsx). ── */
+/* Paso de Nosotros (verde) al cartón: una franja verde más (con los monitos tenues, como la escena)
+   y la orilla del cartón recortada, como en las demás secciones: el verde «cuelga» sobre el cartón. */
+.m-gap { height: clamp(80px, 16svh, 140px); margin-top: -1px; background: var(--ink); --monitos-color: var(--paper); --monitos-alpha: .07; }
+.folder.is-all.tear-carton { --tear-bg: var(--ink); }
+/* un poco más alto que en las demás orillas; con la misma proporción del dibujo (si se deforma, deja un hueco arriba) */
+.folder.is-all.tear::after { height: 34px; -webkit-mask-size: auto 34px; mask-size: auto 34px; }
+.m-platillos { margin-top: 0; }
+.r-strip {
+  display: flex; gap: 10px; padding: 14px 0 30px;
+  overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+}
+.r-strip::-webkit-scrollbar { display: none; }
+.r-strip-card { position: relative; flex: none; margin: 0; width: min(44vw, 220px); }
+.r-strip-card img {
+  display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 8px;
+  box-shadow: 0 0 0 1px rgba(14, 18, 10, .05), 0 3px 8px rgba(14, 18, 10, .16), 0 22px 34px -18px rgba(14, 18, 10, .55);
+  user-select: none; -webkit-user-select: none; background: rgba(30, 36, 23, .15);
+}
+.r-strip-card .r-card-name { left: 8px; bottom: 8px; padding: 5px 8px 3px; font-size: 1rem; }
+.m-platillos-foot { display: flex; justify-content: center; }
+.m-platillos .r-menu-btn { min-width: min(300px, 84vw); min-height: 44px; background: rgba(251, 248, 241, .94); border-color: transparent; }
+.m-award { display: flex; align-items: center; justify-content: center; gap: 16px; margin-top: 46px; }
+.m-award-seal { width: 104px; height: auto; transform: rotate(-6deg); filter: drop-shadow(0 10px 18px rgba(30, 20, 5, .35)); }
+.m-award-big { margin: 0; font: 400 clamp(1.9rem, 8.4vw, 2.4rem)/.95 var(--f-display); letter-spacing: .02em; color: var(--ink); }
+.m-award-small { margin: 6px 0 0; font: 700 .875rem/1 var(--f-body); letter-spacing: .14em; text-transform: uppercase; color: var(--ink); }
+
+/* Secciones seguidas sobre cartón: tinta oscura donde antes había letra crema (Comunidad y cerveza iban en olivo) */
+.folder.is-all .folder-panel { padding-top: 64px; animation: none; }
+.folder.is-all .folder-panel > * + * { margin-top: 72px; }
+.folder.is-carton .community, .folder.is-carton .community .display, .folder.is-carton .beer-title { color: var(--ink); }
+.folder.is-carton .lead, .folder.is-carton .beer-text { color: rgba(30, 36, 23, .85); }
+.folder.is-carton .beer-names { color: rgba(30, 36, 23, .7); }
+.folder.is-carton .community .kicker, .folder.is-carton .beer .kicker { color: var(--ink); }
+
+/* Celular (5-dic-2026): la lista de categorías regresa en lugar de la tira automática; va sobre cartón,
+   debajo de Nosotros, centrada y con aire arriba y abajo */
+.m-pick { display: flex; justify-content: center; padding: 8px 0 22px; }

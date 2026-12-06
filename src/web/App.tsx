@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { O } from './assets';
 import { start } from './scenes';
-import { Reel } from './Reel';
+import { Reel, MobilePlatillos } from './Reel';
 import { Gallery, useGallery, type GalleryPhoto } from './Gallery';
 import { SiteFooter, FloatingButtons } from './Shared';
 import { MenuPicker } from './MenuPicker';
@@ -117,10 +117,16 @@ export function App() {
   // Carpeta: pestaña abierta (las secciones de la carpeta se abren desde el índice también)
   const [tab, setTab] = useState<TabId>(() => tabFromHash(location.hash.slice(1)) ?? 'comunidad');
   const tabIdx = CARPETA.findIndex((c) => c.id === tab);
+  // Celular (3-dic-2026, pedido del cliente): todo en una sola página, sobre cartón. Después de Nosotros van
+  // el carrusel automático, «Menú» y Restaurant Guru, y luego Comunidad, Sucursales (con Reseñas) y
+  // Novedades una tras otra. En computadora sigue la carpeta: una sección a la vez, desde el índice.
+  const [all] = useState(() => innerWidth < 900);
+  const show = (id: TabId) => all || tab === id;
+  const tone = all ? 'carton' : CARPETA[tabIdx].tone;
   const folderRef = useRef<HTMLElement>(null);
   /** Enlace del índice: las secciones de la carpeta llevan a la carpeta con esa pestaña abierta. */
-  const navHref = (h: string) => (isTab(h.slice(1)) ? '#carpeta' : h);
-  const navClick = (h: string) => { const id = h.slice(1); if (isTab(id)) setTab(id); };
+  const navHref = (h: string) => (!all && isTab(h.slice(1)) ? '#carpeta' : h);
+  const navClick = (h: string) => { const id = h.slice(1); if (!all && isTab(id)) setTab(id); };
   const [indice, setIndice] = useState(false);
   const [picker, setPicker] = useState(false);
   const navRef = useRef<HTMLElement>(null);
@@ -184,38 +190,17 @@ export function App() {
           Cerveza, Novedades, Comunidad, Reseñas y Sucursales ya no van una tras otra: se ve una a la vez.
           El fondo (cartón + monitos) queda fijo y solo cambia de tono con cada pestaña (olivo, crema, cartón).
         */}
-        <section id="carpeta" ref={folderRef} className={`folder tear tear-carton is-${CARPETA[tabIdx].tone}`}
-          data-tone={CARPETA[tabIdx].tone} aria-label="Más de Ochentos">
+        {/* Celular (3-dic-2026): un respiro verde después de Nosotros antes del cartón */}
+        {all && <div className="m-gap monitos" aria-hidden="true" />}
+        <section id="carpeta" ref={folderRef} className={`folder tear tear-carton is-${tone}${all ? ' is-all' : ''}`}
+          data-tone={tone} aria-label="Más de Ochentos">
           <div className="folder-bg" aria-hidden="true" />
-          <div key={tab} id={`panel-${tab}`} className="folder-panel">
-
-        {/* ── Novedades (con la cartelera musical) ── */}
-        {tab === 'novedades' && (
-        <div className="events">
-          <div className="wrap">
-            <h2 id="events-title" className="ribbon ribbon-lg"><span>Novedades</span></h2>
-            <div id="musica" className="events-head">
-              <p className="kicker">Buena música</p>
-              <h3 className="subdisplay js-rise">Cartelera musical</h3>
-              <p className="body">Toca un cartel para verlo completo.</p>
-            </div>
-            {/* Mosaico de carteles: cada uno se abre en grande aquí mismo */}
-            <ul className="posters">
-              {NOVEDADES.map((p, i) => (
-                <li key={p.src}>
-                  <button type="button" onClick={() => gallery.show('Novedades', NOVEDADES, i)} aria-label={`Ver en grande: ${p.alt}`}>
-                    <img src={p.src} alt="" loading="lazy" />
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-        )}
+          {all && <MobilePlatillos onMenu={() => setPicker(true)} />}
+          <div key={all ? 'all' : tab} id={all ? undefined : `panel-${tab}`} className="folder-panel">
 
         {/* ── Apoyo a la comunidad ── (solo lo que dice la carta; detalles pendientes con el restaurante) */}
-        {tab === 'comunidad' && (
-        <div className="community">
+        {show('comunidad') && (
+        <div className="community" id={all ? 'comunidad' : undefined}>
           <div className="wrap community-grid">
             <div>
               <p className="ribbon"><span>Apoyo a la comunidad</span></p>
@@ -264,8 +249,8 @@ export function App() {
         )}
 
         {/* ── Sucursales ── */}
-        {tab === 'sucursales' && (
-        <div className="branches">
+        {show('sucursales') && (
+        <div className="branches" id={all ? 'sucursales' : undefined}>
           <div className="wrap">
             <p className="ribbon"><span>Fotos del lugar</span></p>
             <h2 id="branches-title" className="display js-rise">Elige tu sucursal</h2>
@@ -311,7 +296,7 @@ export function App() {
         )}
 
         {/* ── Reseñas de Google, dentro de Sucursales (1-dic-2026, pedido del cliente): carrusel compacto e invitación a dejar una reseña ── */}
-        {tab === 'sucursales' && (
+        {show('sucursales') && (
         <div className="reviews">
           <div className="wrap">
             <div className="reviews-head">
@@ -344,6 +329,30 @@ export function App() {
                 <a href={GOOGLE.centro.href} target="_blank" rel="noopener noreferrer" className="btn btn-ink btn-accent btn-sm">Centro Histórico</a>
               </div>
             </div>
+          </div>
+        </div>
+        )}
+
+        {/* ── Novedades (con la cartelera musical) ── */}
+        {show('novedades') && (
+        <div className="events" id={all ? 'novedades' : undefined}>
+          <div className="wrap">
+            <h2 id="events-title" className="ribbon ribbon-lg"><span>Novedades</span></h2>
+            <div id="musica" className="events-head">
+              <p className="kicker">Buena música</p>
+              <h3 className="subdisplay js-rise">Cartelera musical</h3>
+              <p className="body">Toca un cartel para verlo completo.</p>
+            </div>
+            {/* Mosaico de carteles: cada uno se abre en grande aquí mismo */}
+            <ul className="posters">
+              {NOVEDADES.map((p, i) => (
+                <li key={p.src}>
+                  <button type="button" onClick={() => gallery.show('Novedades', NOVEDADES, i)} aria-label={`Ver en grande: ${p.alt}`}>
+                    <img src={p.src} alt="" loading="lazy" />
+                  </button>
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
         )}

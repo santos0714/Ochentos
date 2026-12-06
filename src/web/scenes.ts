@@ -30,10 +30,21 @@ const NAV_H = 72;
 /** Largo de la escena en pantallas; se calcula según cuántas fotos tiene cada categoría. */
 let TOTAL = 7.8;
 const CAT_START = 4.8;
+/** Celular: fin de la escena, cuando las fotos de Nosotros ya flotaron. */
+const MOBILE_END = 2.8;
 /** Fondo de Nosotros (30-nov-2026, elegido por el cliente): verde más oscuro (el del pie, --ink) con monitos crema. */
 const NOS = { bg: '#1e2417', mon: '#f7f1e8', alpha: 0.07, tone: 'olive' };
-/** Tinta y opacidad de los monitos en cada categoría: Pizzas (cartón), Pastas (crema), Ensaladas (olivo), Postres (crema). */
-const CAT_MONITOS: [string, number][] = [['#2c3622', 0.42], ['#2c3622', 0.22], ['#f7f1e8', 0.07], ['#2c3622', 0.42]];
+/**
+ * Fondos de las categorías (5-dic-2026, pedido del cliente): alternan cartón → verde olivo → verde más
+ * oscuro → cartón… (Pizzas, Pastas, Ensaladas, Postres), siempre con los monitos.
+ * Monitos: olivo sobre cartón; crema tenue sobre los verdes.
+ */
+const CAT_FONDOS: { bg: string; carton: boolean; mon: [string, number]; tone: string }[] = [
+  { bg: '--carton', carton: true, mon: ['#2c3622', 0.42], tone: 'carton' },
+  { bg: '--olive', carton: false, mon: ['#f7f1e8', 0.08], tone: 'olive' },
+  { bg: '--ink', carton: false, mon: ['#f7f1e8', 0.07], tone: 'olive' },
+];
+const catFondo = (i: number) => CAT_FONDOS[i % CAT_FONDOS.length];
 /** Fondo de la escena y de cada categoría (naranja del logotipo, papel, olivo). */
 /** Lee un color de la paleta (CSS), para que la escena siga la paleta elegida. */
 const token = (name: string) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
@@ -141,8 +152,8 @@ function initIntro(reduced: boolean) {
 type Slot = [number, number, number, number];
 
 function initReel(desktop: boolean, reduced: boolean) {
-  /** Fondo de cada categoría: naranja del logotipo, papel y olivo (de ahí en adelante la página es olivo). */
-  const catBg = [token('--carton'), token('--paper'), token('--olive'), token('--carton')];
+  /** Fondo de cada categoría: cartón, olivo y verde oscuro, alternados (CAT_FONDOS). */
+  const catBg = (i: number) => token(catFondo(i).bg);
   const stage = q('.reel-stage');
   const squares = qa('.sq', stage);
   const hero = q('.sq-terraza', stage);
@@ -153,14 +164,23 @@ function initReel(desktop: boolean, reduced: boolean) {
   // tramo de scroll de cada categoría: una foto 0.9 pantallas; un carrusel, según sus fotos
   const wins = decks.map((d) => { const n = d.querySelectorAll('.r-card').length; return n > 1 ? 0.4 + 0.4 * n : 0.9; });
   const starts = wins.map((_, i) => CAT_START + wins.slice(0, i).reduce((s, w) => s + w, 0));
-  // en celular no hay carruseles (lista de categorías, Platillos.tsx): la escena termina poco después
-  TOTAL = decks.length ? starts[starts.length - 1] + wins[wins.length - 1] + 0.2 : CAT_START + 0.9;
+  // celular (3-dic-2026): la escena termina en Nosotros; el carrusel automático, «Menú» y Restaurant Guru
+  // van debajo, en la sección de cartón (MobilePlatillos en Reel.tsx)
+  TOTAL = desktop ? starts[starts.length - 1] + wins[wins.length - 1] + 0.2 : MOBILE_END;
+  if (!desktop) delete MARKS['#platillos'];
 
   const W = () => stage.clientWidth;
   const H = () => stage.clientHeight;
   const slot = (el: HTMLElement) => (el.dataset[desktop ? 'd' : 'm'] ?? '50,50,.3,0').split(',').map(Number) as Slot;
   // en celular la base es el ancho, pero sin pasar de media altura (tabletas casi cuadradas: fotos más chicas, no tapan el texto)
-  const side = (el: HTMLElement) => () => slot(el)[2] * (desktop ? Math.min(W(), H()) : Math.min(W(), H() * 0.6));
+  // (3-dic-2026: en celulares de pantalla corta, media altura, para que las fotos de abajo quepan sin cortarse)
+  const side = (el: HTMLElement) => () => slot(el)[2] * (desktop ? Math.min(W(), H()) : Math.min(W(), H() * 0.5));
+  /** Altura del centro de cada foto. En celular, las de abajo nunca salen de la pantalla (se cortaban con la orilla). */
+  const topOf = (el: HTMLElement) => {
+    const y = slot(el)[1];
+    if (desktop || y <= 60) return `${y}%`;
+    return () => `${Math.min((y / 100) * H(), H() - 12 - side(el)() * 0.58)}px`;
+  };
   const cover = () => Math.max(W(), H()) * 1.04;
   // ancho de cada foto del carrusel (4:5); --cat es su alto (la palabra va justo encima)
   const cardW = () => (desktop ? Math.min(0.32 * Math.min(W(), H()), 300) : Math.min(0.56 * W(), 0.27 * H()));
@@ -226,15 +246,14 @@ function initReel(desktop: boolean, reduced: boolean) {
   // …y la barra pasa de petróleo a olivo cuando el fondo de la escena ya es olivo (Ensaladas) y de ahí en adelante
   const nav = q('.nav');
   /** Color de la barra según lo que hay detrás: escena (petróleo), cada categoría, y olivo después de la escena. */
-  const TONES = ['carton', 'paper', 'olive', 'carton'];
+
   const setTone = () => {
     let tone: string = nos.tone;
     if (reelST && scrollY > reelST.end - 2) {
       // después de la escena: el tono de la sección que queda detrás de la barra
       for (const sec of qa('section[data-tone], footer[data-tone]')) if (sec.getBoundingClientRect().top <= NAV_H) tone = sec.dataset.tone!;
     }
-    else if (!decks.length) { if (tl.time() >= 4.5) tone = 'carton'; }
-    else starts.forEach((s, i) => { if (tl.time() >= s - 0.05) tone = TONES[i] ?? 'olive'; });
+    else starts.forEach((s, i) => { if (tl.time() >= s - 0.05) tone = catFondo(i).tone; });
     if (nav.dataset.tone !== tone) nav.dataset.tone = tone;
   };
   addEventListener('scroll', setTone, { passive: true });
@@ -256,18 +275,22 @@ function initReel(desktop: boolean, reduced: boolean) {
 
   // 2 · Llegan las demás fotos y el texto de Nosotros
   [...others, mesa].forEach((el, i) => {
-    const [x, y, , r] = slot(el);
-    tl.to(el, { left: `${x}%`, top: `${y}%`, rotation: r, duration: 0.9, ease: 'power3.out' }, 0.55 + i * 0.07);
+    const [x, , , r] = slot(el);
+    tl.to(el, { left: `${x}%`, top: topOf(el), rotation: r, duration: 0.9, ease: 'power3.out' }, 0.55 + i * 0.07);
   });
   tl.to('.r-about', { autoAlpha: 1, duration: 0.01 }, 0.95)
     .from('.r-about > *', { opacity: 0, y: 50, filter: 'blur(10px)', duration: 0.5, stagger: 0.08, ease: 'power2.out' }, 0.95);
 
   // 3 · Flotan a distinto ritmo
   for (const el of squares) {
-    // en celular flotan menos, para no tapar el texto de Nosotros
+    // en celular flotan menos; las de abajo se quedan quietas: si suben tapan el texto de Nosotros y si
+    // bajan se cortan con la orilla de la pantalla (3-dic-2026: es lo último que se ve de la escena)
+    if (!desktop && slot(el)[1] > 60) continue;
     tl.to(el, { y: () => -Number(el.dataset.depth) * (desktop ? 0.22 : 0.1) * H(), duration: 1.1 }, 1.6);
   }
-  tl.to('.r-about', { y: () => -0.05 * H(), duration: 1.1 }, 1.6);
+  if (desktop) tl.to('.r-about', { y: () => -0.05 * H(), duration: 1.1 }, 1.6);
+
+  if (!desktop) { tl.to({}, { duration: 0.01 }, TOTAL); return; }
 
   // 4 · Se entra a la foto de las pizzas; las demás se van
   tl.to(mesa, { left: '50%', top: '50%', y: 0, width: cover, rotation: 0, duration: 0.9, ease: 'power2.inOut' }, 2.7)
@@ -293,14 +316,6 @@ function initReel(desktop: boolean, reduced: boolean) {
     .to(q('.sq-in', mesa), { borderRadius: 3, duration: 0.4 }, 4.45)
     .to(mesa, { autoAlpha: 0, scale: 0.9, duration: 0.25 }, 4.75)
     .to('.r-menu', { autoAlpha: 1, duration: 0.3 }, 4.75);
-  if (!decks.length) {
-    // celular: la lista de categorías va sobre cartón con los monitos, como Pizzas en la computadora
-    const [monColor, monAlpha] = CAT_MONITOS[0];
-    tl.to('.r-carton', { autoAlpha: 1, duration: 0.3 }, 4.5)
-      .to('.r-monitos', { backgroundColor: monColor, opacity: monAlpha, duration: 0.3 }, 4.5)
-      .to(stage, { backgroundColor: () => catBg[0], duration: 0.3 }, 4.5)
-      .from('.r-pick li', { opacity: 0, y: 30, duration: 0.3, stagger: 0.06, ease: 'power2.out' }, 4.8);
-  }
   words.forEach((w, i) => {
     const t = starts[i], win = wins[i], deck = decks[i], last = i === words.length - 1;
     const n = deck.querySelectorAll('.r-card').length;
@@ -308,10 +323,10 @@ function initReel(desktop: boolean, reduced: boolean) {
     // al llegar a la primera categoría se va el cartón y los monitos pasan a blanco tenue
     // el cartón solo en Ensaladas; los monitos cambian de tinta según el fondo
     // (blancos sobre naranja; café sobre papel y cartón, para que el papel no se vea vacío)
-    const [monColor, monAlpha] = CAT_MONITOS[i] ?? CAT_MONITOS[0];
-    tl.to('.r-carton', { autoAlpha: i === 0 || i === 3 ? 1 : 0, duration: 0.3 }, t)
+    const [monColor, monAlpha] = catFondo(i).mon;
+    tl.to('.r-carton', { autoAlpha: catFondo(i).carton ? 1 : 0, duration: 0.3 }, t)
       .to('.r-monitos', { backgroundColor: monColor, opacity: monAlpha, duration: 0.3 }, t)
-      .to(stage, { backgroundColor: () => catBg[i], duration: 0.3 }, t)
+      .to(stage, { backgroundColor: () => catBg(i), duration: 0.3 }, t)
       .fromTo(w, { opacity: 0, x: i % 2 ? 90 : -90, filter: 'blur(14px)' },
         { opacity: 1, x: 0, filter: 'blur(0px)', duration: 0.35, ease: 'power2.out' }, t);
     if (n > 1) {

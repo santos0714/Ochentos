@@ -131,18 +131,10 @@ function HeroSlides() {
 }
 
 /**
- * Palabra de cada categoría (30-nov-2026, pedido del cliente): letra con **contorno por dentro**
- * (no a la orilla), del color del fondo de esa sección: Pizzas en blanco con contorno cartón,
- * Pastas y Postres café con contorno crema, Ensaladas blanca con contorno olivo.
- * En SVG porque CSS solo dibuja el contorno centrado o por fuera; aquí el trazo se recorta
- * con la misma letra (clipPath) y queda solo la mitad de adentro.
+ * Palabra de cada categoría: blanca y **sin contorno** (5-dic-2026, pedido del cliente; antes
+ * llevaba un contorno por dentro del color del fondo). Conserva la sombra suave.
  */
-const WORD_INK: { fill: string; line: string }[] = [
-  { fill: '#fffdf8', line: '#c4a074' },
-  { fill: '#7d5b34', line: '#f7f1e8' },
-  { fill: '#fffdf8', line: '#2c3622' },
-  { fill: '#fffdf8', line: '#c4a074' }, // Postres: sobre cartón, blanca como Pizzas (30-nov-2026)
-];
+const WORD_FILL = '#fffdf8';
 /** Bebas Neue, la de los títulos (se probó la del logotipo, Rye, y el cliente prefirió esta). */
 const WORD_FONT = "100px 'Bebas Neue'";
 
@@ -162,13 +154,11 @@ function CatWord({ word, i }: { word: string; i: number }) {
     document.fonts.load(WORD_FONT, text).then(measure);
   }, [text]);
   const CAP = cap;
-  const ink = WORD_INK[i % WORD_INK.length];
   const id = `catw-${i}`;
   return (
     <svg className="r-cat-word" data-word={word} viewBox={`0 ${-CAP} ${w} ${CAP + 2}`} overflow="visible"
       style={{ '--ratio': `${w / (CAP + 2)}`, '--cap': `${(CAP + 2) / 100}` } as CSSProperties}>
       <defs>
-        <clipPath id={`${id}-clip`}><text x="0" y="0">{text}</text></clipPath>
         <filter id={`${id}-sh`} x="-10%" y="-20%" width="130%" height="160%">
           <feDropShadow dx="1.2" dy="1.2" stdDeviation="0" floodColor="#000" floodOpacity=".2" />
           <feDropShadow dx="1.2" dy="1.2" stdDeviation="0" floodColor="#000" floodOpacity=".14" />
@@ -176,10 +166,105 @@ function CatWord({ word, i }: { word: string; i: number }) {
         </filter>
       </defs>
       <g filter={`url(#${id}-sh)`}>
-        <text ref={ref} x="0" y="0" fill={ink.fill}>{text}</text>
-        <text x="0" y="0" fill="none" stroke={ink.line} strokeWidth="4" strokeLinejoin="round" clipPath={`url(#${id}-clip)`}>{text}</text>
+        <text ref={ref} x="0" y="0" fill={WORD_FILL}>{text}</text>
       </g>
     </svg>
+  );
+}
+
+/**
+ * Carrusel de celular (3-dic-2026, pedido del cliente; referencia: deltacafes.com): solo fotos de
+ * Pizzas y Ensaladas que avanzan solas, sin parar. Con el dedo se pueden pasar más rápido (o regresar);
+ * al soltar, siguen avanzando solas. Es una tira sin fin: las fotos van dos veces y al llegar a la
+ * mitad regresa al principio sin que se note. Con «reducir movimiento» no avanza sola.
+ */
+const STRIP_PX_S = 38; // velocidad: píxeles por segundo
+const catPhotos = (word: string) => CATS.find((c) => c.word === word)?.photos ?? [];
+const PIZZAS = catPhotos('Pizzas'), ENSALADAS = catPhotos('Ensaladas');
+// intercaladas (pizza, ensalada, pizza…) para que no pasen siete pizzas seguidas
+const STRIP_PHOTOS: CatPhoto[] = Array.from({ length: Math.max(PIZZAS.length, ENSALADAS.length) })
+  .flatMap((_, i) => [PIZZAS[i], ENSALADAS[i]]).filter((p): p is CatPhoto => !!p);
+
+function PhotoStrip() {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const t = ref.current; if (!t) return;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    let pos = t.scrollLeft, last = performance.now(), raf = 0;
+    let touching = false, quietUntil = 0; // mientras el dedo (o el impulso del deslizado) mueve la tira, no la empujamos
+    const half = () => t.scrollWidth / 2;
+    const wrap = () => {
+      const h = half(); if (!h) return;
+      if (t.scrollLeft >= h) { t.scrollLeft -= h; pos = t.scrollLeft; }
+      else if (t.scrollLeft <= 0 && !touching) { t.scrollLeft += h; pos = t.scrollLeft; }
+    };
+    const tick = (now: number) => {
+      const dt = Math.min(0.05, (now - last) / 1000); last = now;
+      if (!touching && now > quietUntil && !document.hidden) {
+        pos += STRIP_PX_S * dt;
+        t.scrollLeft = pos;
+        wrap();
+      }
+      raf = requestAnimationFrame(tick);
+    };
+    const onScroll = () => {
+      // si la movió la persona, se sigue desde donde la dejó
+      if (touching || performance.now() < quietUntil) { pos = t.scrollLeft; wrap(); }
+    };
+    const down = () => { touching = true; };
+    const up = () => { touching = false; quietUntil = performance.now() + 700; pos = t.scrollLeft; };
+    const wheel = () => { quietUntil = performance.now() + 700; };
+    t.addEventListener('scroll', onScroll, { passive: true });
+    t.addEventListener('touchstart', down, { passive: true });
+    t.addEventListener('touchend', up, { passive: true });
+    t.addEventListener('touchcancel', up, { passive: true });
+    t.addEventListener('wheel', wheel, { passive: true });
+    raf = requestAnimationFrame(tick);
+    return () => {
+      cancelAnimationFrame(raf);
+      t.removeEventListener('scroll', onScroll);
+      t.removeEventListener('touchstart', down);
+      t.removeEventListener('touchend', up);
+      t.removeEventListener('touchcancel', up);
+      t.removeEventListener('wheel', wheel);
+    };
+  }, []);
+  return (
+    <div className="r-strip" ref={ref} data-lenis-prevent-horizontal role="region" aria-label="Fotos de pizzas y ensaladas">
+      {[0, 1].map((copy) => STRIP_PHOTOS.map((p) => (
+        <figure key={`${copy}-${p.src}`} className="r-strip-card" aria-hidden={copy === 1 || undefined}>
+          <img src={p.src} alt={copy === 0 ? p.alt : ''} loading="lazy" decoding="async" draggable={false}
+            style={p.pos ? { objectPosition: p.pos } : undefined} />
+          {p.name && <figcaption className="r-card-name">{p.name}</figcaption>}
+        </figure>
+      )))}
+    </div>
+  );
+}
+
+/**
+ * Celular (3-dic-2026, pedido del cliente): justo después de «Acunados entre los cerros», sobre cartón,
+ * la lista de categorías, el botón «Menú» y Restaurant Guru. Va dentro de la sección de abajo (App.tsx).
+ * 5-dic-2026 (cliente): en lugar de la tira automática (PhotoStrip, ya sin usar) regresa la lista
+ * Pizzas · Pastas · Ensaladas · Postres; cada una abre sus fotos en la ventana translúcida (Platillos.tsx).
+ */
+export function MobilePlatillos({ onMenu }: { onMenu(): void }) {
+  const [open, setOpen] = useState<number | null>(null);
+  return (
+    <div className="m-platillos" id="platillos">
+      <div className="m-pick"><CatPicker cats={CATS} onPick={setOpen} /></div>
+      {open !== null && <CatViewer key={open} cats={CATS} index={open} onPick={setOpen} onClose={() => setOpen(null)} />}
+      <div className="wrap m-platillos-foot">
+        <button type="button" className="btn btn-ink r-menu-btn" onClick={onMenu} aria-haspopup="dialog">Menú</button>
+      </div>
+      <div className="wrap m-award">
+        <img className="m-award-seal" src={O.selloGuru} alt="Sello de Restaurant Guru: La mejor pizza 2026, Ochentos Pizza" loading="lazy" />
+        <div>
+          <p className="m-award-big">Restaurant Guru 2026</p>
+          <p className="m-award-small">Best Pizza 2026</p>
+        </div>
+      </div>
+    </div>
   );
 }
 
@@ -202,10 +287,8 @@ function useSceneReady() {
 
 export function Reel({ onMenu }: { onMenu(): void }) {
   const ready = useSceneReady();
-  // Celular (1-dic-2026, pedido del cliente): sin carruseles que se mueven con el scroll. «Lo que servimos»
-  // muestra los nombres de las categorías; tocar uno abre sus fotos en una ventana translúcida (Platillos.tsx).
+  // Celular: sin carruseles que se mueven con el scroll; en su lugar, la tira de fotos que avanza sola (PhotoStrip).
   const [desktop] = useState(() => innerWidth >= 900);
-  const [open, setOpen] = useState<number | null>(null);
   return (
     <section className="reel" id="top" aria-label="Ochentos Pizza">
       <div className="reel-stage">
@@ -277,23 +360,22 @@ export function Reel({ onMenu }: { onMenu(): void }) {
           </p>
         </div>
 
+        {/* Celular (3-dic-2026): la escena termina en Nosotros; Restaurant Guru, el carrusel automático
+            y «Menú» van debajo, sobre cartón (MobilePlatillos) */}
         {/* 4 · Reconocimiento, sobre la foto completa */}
-        <div className="r-award">
+        {desktop && <div className="r-award">
           <img className="r-award-seal" src={O.selloGuru} alt="Sello de Restaurant Guru: La mejor pizza 2026, Ochentos Pizza" />
           <div className="r-award-text">
             <p className="r-award-big">Restaurant Guru 2026</p>
             <p className="r-award-small">Best Pizza 2026</p>
           </div>
-        </div>
+        </div>}
 
         {/* 5 · Lo que servimos */}
-        <div className="r-menu" id="platillos">
+        {desktop && <div className="r-menu" id="platillos">
           <p className="ribbon ribbon-center"><span>Lo que servimos</span></p>
-          {/* Señal del carrusel: deja claro que las fotos pasan de lado, con botones para avanzar
-              (no depende de deslizar de lado: el scroll normal también las mueve) */}
-          {!desktop && <CatPicker cats={CATS} onPick={setOpen} />}
           <div className="r-menu-foot">
-          {desktop && <div className="r-swipe">
+          <div className="r-swipe">
             <button type="button" className="r-swipe-btn" data-step="-1" aria-label="Foto anterior">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
             </button>
@@ -304,12 +386,11 @@ export function Reel({ onMenu }: { onMenu(): void }) {
             <button type="button" className="r-swipe-btn" data-step="1" aria-label="Foto siguiente">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
             </button>
-          </div>}
+          </div>
           <button type="button" className="btn btn-ink r-menu-btn" onClick={onMenu} aria-haspopup="dialog">Menú</button>
           </div>
-        </div>
+        </div>}
       </div>
-      {open !== null && <CatViewer key={open} cats={CATS} index={open} onPick={setOpen} onClose={() => setOpen(null)} />}
     </section>
   );
 }
